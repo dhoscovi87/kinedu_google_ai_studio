@@ -1,0 +1,51 @@
+Subject: Your change is confirmed
+
+==== VARIANT A: rescheduled ====
+
+Hi {{parent_first_name}},
+
+We have moved {{child_first_name}} to a new lab.
+
+New date: {{new_session_date}}, {{new_session_time}} PT at {{new_venue}}
+Previous date: {{old_session_date}}
+
+If this is not what you expected, reply to this email and we will sort it out.
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== VARIANT B: cancelled by the family ====
+
+Hi {{parent_first_name}},
+
+We have cancelled {{child_first_name}}'s spot at {{session_name}} on {{old_session_date}}.
+
+What happens with your payment: [PLACEHOLDER: credit or refund, per the cancellation policy]
+Details: {{credit_or_refund_line}}
+
+You are welcome back any time. See upcoming labs: {{site_url}}/index.html#schedule
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: after a family reschedules (A) or cancels (B).
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{session_name}}, {{old_session_date}}, {{new_session_date}}, {{new_session_time}}, {{new_venue}}, {{credit_or_refund_line}}, {{site_url}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+Reschedule window and refund rules are [PLACEHOLDER]. Fill them in from your policy before sending.

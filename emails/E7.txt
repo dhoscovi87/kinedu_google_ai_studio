@@ -1,0 +1,39 @@
+Subject: {{child_first_name}}'s week at Kinetic Edu
+
+[PHASE 3 ONLY: send this email only after the parent portal exists]
+
+Hi {{parent_first_name}},
+
+Here is {{child_first_name}}'s week.
+
+BADGES
+{{badges_this_week}}
+
+PROJECT PROGRESS
+{{project_progress}}
+
+PHOTOS
+{{photos_line}}
+(Photos are included only for families whose photo choice allows it.)
+
+NEXT STEP FOR YOU
+{{next_step}}
+Approve or adjust it here: {{approve_url}}
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+To stop emails like this, reply with the word "stop". [PLACEHOLDER: add a mailing address here if your counsel advises]
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: weekly, once the parent portal is live (Phase 3).
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{badges_this_week}}, {{project_progress}}, {{photos_line}} (leave out the photos section for "No photos or video" families), {{next_step}}, {{approve_url}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".

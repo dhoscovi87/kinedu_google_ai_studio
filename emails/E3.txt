@@ -1,0 +1,42 @@
+Subject: A spot is held for {{child_first_name}} on {{session_date}}
+
+Hi {{parent_first_name}},
+
+We are holding a spot for {{child_first_name}}.
+
+WHAT AND WHEN
+{{session_name}}
+{{session_date}}, {{session_time}} PT
+{{venue}}
+
+THE HOLD EXPIRES
+In [PLACEHOLDER: 48 hours], on {{hold_expires_at}}. After that, we release the spot.
+
+TO KEEP THE SPOT
+1. Pay here: {{payment_url}} [PLACEHOLDER: payment link]
+   Pilot price: $75 per child. Total, including any fees: {{total_price}}.
+   [EDIT: owner-supplied, confirm before sending. After Pilot Day 1, change this to the standing Saturday Lab price.]
+   Cancellation and rescheduling: [PLACEHOLDER: policy summary or link]
+2. Fill in the family packet: {{packet_url}}
+   It asks for an emergency contact, the adults who may pick up, any allergy or medical notes, your photo choice, the code of conduct, and the participation waiver [PLACEHOLDER: waiver tool].
+3. If you have not done it yet, do the quick starting point (about 2 minutes, no account): {{site_url}}/start.html
+
+Questions? Just reply to this email.
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: when a seat is offered or held for a family.
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{session_name}}, {{session_date}}, {{session_time}}, {{venue}}, {{hold_expires_at}}, {{payment_url}}, {{total_price}}, {{packet_url}}, {{site_url}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+The packet is private. Send its link only in this email and E4, and never link it from the public site.

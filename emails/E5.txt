@@ -1,0 +1,59 @@
+Subject: See you {{weekday}}!
+
+==== VERSION A: send 48 hours before ====
+
+Hi {{parent_first_name}},
+
+{{child_first_name}}'s lab is coming up: {{weekday}}, {{session_date}}, {{session_time}} PT at {{venue}}.
+
+Bring: [PLACEHOLDER: what to bring]
+Drop-off and pick-up: [PLACEHOLDER: parent-stay or drop-off policy]
+Need to reschedule? Reply to this email by [PLACEHOLDER: reschedule deadline].
+
+See you {{weekday}}!
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== VERSION B: send 2 hours before ====
+
+Hi {{parent_first_name}},
+
+A quick reminder: {{child_first_name}}'s lab starts at {{session_time}} today at {{venue}}.
+Running late or can't make it? Reply to this email or text [PLACEHOLDER: phone or text number].
+
+See you soon!
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== TEXT MESSAGE VERSIONS ====
+Send these only to families who agreed to reminder texts (sms_transactional = yes).
+
+48 hours before:
+Kinetic Edu: see you {{weekday}} at {{session_time}}, {{venue}}. Questions? Reply here. [PLACEHOLDER: opt-out wording, counsel to confirm]
+
+2 hours before:
+Kinetic Edu: {{child_first_name}}'s lab starts at {{session_time}} today at {{venue}}. See you soon! [PLACEHOLDER: opt-out wording, counsel to confirm]
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: 48 hours and 2 hours before each lab.
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{weekday}}, {{session_date}}, {{session_time}}, {{venue}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+Texts go only to families who ticked the reminder-text box. Everyone else gets the email.

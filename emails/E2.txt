@@ -1,0 +1,48 @@
+Subject: {{child_first_name}}'s starting point and growth path
+
+Hi {{parent_first_name}},
+
+Here is where we suggest {{child_first_name}} starts, based on {{assessment_basis}}. It is a place to start, and you can change anything.
+
+STARTING POINT
+{{pathway}}, Level {{level_number}} {{level_name}}
+
+GROWTH PATH
+{{growth_path_summary}}
+
+SUGGESTED FORMAT AND HOURS
+{{suggested_format}}, about {{suggested_hours}} hours a week
+
+FIRST PROJECT IDEA
+{{project_theme}}
+
+[IF assessment_type = quick, keep this paragraph. Otherwise delete it.]
+This is a provisional starting point from the quick questions. The full version takes about 12 minutes: a short play activity for {{child_first_name}} and a few more questions for you. It sets the growth path you will review.
+Start the full version: {{site_url}}/start.html?mode=full&rec={{rec}}
+[END IF]
+
+WANT TO CHANGE ANYTHING?
+Reply to this email with what you would like to change, or edit it here: [PLACEHOLDER: edit link, if your form tool supports one]
+A lab lead confirms the starting point at the first lab, with a short, fun checkpoint.
+
+READY TO BOOK A FIRST LAB?
+{{site_url}}/index.html?intent=reserve&program=saturday&rec={{rec}}#signup
+Your starting-point code is {{rec}}. It helps us find your result.
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: after a parent presses Save on the starting-point page (quick or full).
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{assessment_basis}} ("the quick questions you answered" or "the play activity and your answers"), {{pathway}}, {{level_number}}, {{level_name}}, {{growth_path_summary}} (for example "Code 2.1, then Code 2.2, then Sense 3.1"), {{suggested_format}}, {{suggested_hours}}, {{project_theme}}, {{rec}}, {{site_url}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+Describe the result only as a starting point and a suggested growth path that the parent reviews and can change.

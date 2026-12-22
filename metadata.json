@@ -1,0 +1,6 @@
+{
+  "name": "Kinetic Edu",
+  "description": "A mobile STEM and robotics learning lab for kids ages 5 to 14, serving Tracy and Mountain House, CA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

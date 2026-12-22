@@ -1,0 +1,52 @@
+Subject: You're confirmed: {{session_date}}, {{session_time}}, {{venue}}
+
+Hi {{parent_first_name}},
+
+{{child_first_name}} is confirmed for {{session_name}}.
+
+WHEN AND WHERE
+{{session_date}}, {{session_time}} PT
+{{venue}}
+Parking and arrival: [PLACEHOLDER: parking and arrival notes]
+
+WHAT TO BRING
+[PLACEHOLDER: what to bring]
+
+DROP-OFF AND PICK-UP
+[PLACEHOLDER: parent-stay or drop-off policy]
+We will release {{child_first_name}} to the adults you listed: {{authorized_pickups}}. To change the list, reply to this email.
+
+ADD IT TO YOUR CALENDAR
+{{ics_url}}
+(The calendar file is also attached.)
+
+PHOTO CHOICE
+You chose: {{photo_consent_label}}. You can change it any time by replying to this email. We act on removal requests within 7 days.
+
+FAMILY PACKET
+If you have not finished the family packet, please do it before the lab: {{packet_url}}
+The participation waiver is signed before the first lab.
+
+IF PLANS CHANGE
+Reply to this email at least [PLACEHOLDER: 48 hours] before the lab to reschedule or cancel.
+Policy: [PLACEHOLDER: rescheduling and cancellation policy]
+
+See you soon!
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: when a booking is confirmed.
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{session_name}}, {{session_date}}, {{session_time}}, {{venue}}, {{authorized_pickups}}, {{ics_url}}, {{photo_consent_label}} ("With face, first names never", "Hands and projects only" or "No photos or video"), {{packet_url}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+Attach the .ics file, or paste its link into {{ics_url}}.

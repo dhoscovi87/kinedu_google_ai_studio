@@ -1,0 +1,7 @@
+# Kinetic Edu robots.txt
+# Allow all crawlers. thank-you.html and 404.html carry a noindex tag, so they are not listed in the sitemap.
+User-agent: *
+Allow: /
+
+# PLACEHOLDER: kineticedu.example is a placeholder domain. Replace it with the real domain before launch.
+Sitemap: https://kineticedu.example/sitemap.xml

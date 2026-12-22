@@ -1,0 +1,56 @@
+Subject: Receipt
+
+==== VARIANT A: receipt ====
+
+Hi {{parent_first_name}},
+
+Thank you. Here is your receipt.
+
+For: {{payment_for}} ({{child_first_name}})
+Amount: {{amount_paid}}
+Paid on: {{paid_date}}
+Receipt: {{receipt_url}} [PLACEHOLDER: receipt link from the payment tool]
+
+For Pilot Day 1 the amount is the pilot price, $75 per child. [EDIT: owner-supplied, confirm before sending]
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== VARIANT B: payment due ====
+Subject: Payment due
+
+Hi {{parent_first_name}},
+
+A friendly note: a payment is due for {{child_first_name}}.
+
+For: {{payment_for}}
+Amount, including any fees: {{amount_due}}
+Due by: {{due_date}}
+Pay here: {{payment_url}} [PLACEHOLDER: payment link]
+
+If you have already paid, thank you, and please ignore this note.
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: variant A after a payment, variant B when a payment is due.
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{payment_for}}, {{amount_paid}}, {{paid_date}}, {{receipt_url}}, {{amount_due}}, {{due_date}}, {{payment_url}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+The payment tool is [PLACEHOLDER]. If it sends its own receipts, you may not need variant A. Record every payment in the Payments tab.

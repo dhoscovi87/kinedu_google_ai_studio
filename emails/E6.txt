@@ -1,0 +1,43 @@
+Subject: {{child_first_name}}'s first badge and growth path confirmed
+
+Hi {{parent_first_name}},
+
+Thanks for bringing {{child_first_name}} to the first lab. Here is the wrap-up.
+
+BADGE EARNED
+{{badge_name}}
+
+STARTING POINT, CONFIRMED
+At the short checkpoint, the lab lead confirmed {{child_first_name}}'s starting point: {{confirmed_start_level}}.
+{{placement_note}}
+
+FIRST PROJECT
+{{project_title}}: {{project_blurb}}
+
+GROWTH PATH, FOR YOUR APPROVAL
+Next steps we suggest: {{next_modules}}
+Hours a week: {{hour_block}}
+Reply to this email with "approve", or tell us what you would like to change. Nothing starts until you approve.
+
+[PHASE 3 ONLY: delete this section until the parent portal exists]
+PARENT ACCOUNT
+Create your parent account to see badges and progress: {{portal_invite_url}}
+[END PHASE 3]
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: after a child's first lab.
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{badge_name}}, {{confirmed_start_level}}, {{placement_note}} (one or two friendly sentences about what helps your child), {{project_title}}, {{project_blurb}}, {{next_modules}}, {{hour_block}}, {{portal_invite_url}} (Phase 3 only).
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+No child starts a module without a parent-approved growth path. Record the approval in the Roster tab.

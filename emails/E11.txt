@@ -1,0 +1,32 @@
+Subject: Change to the {{session_date}} lab
+
+Hi {{parent_first_name}},
+
+We need to change the {{session_date}} lab ({{session_name}}).
+
+WHY
+{{reason}}
+
+WHAT HAPPENS NEXT
+Make-up options for {{child_first_name}}: [PLACEHOLDER: make-up dates or options]
+If none of them work for you: [PLACEHOLDER: credit or refund per the cancellation policy]
+
+We are sorry for the change. Please reply to this email with the option you prefer, or with any questions.
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: when Kinetic Edu cancels or moves a session (weather, venue change, illness).
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{session_name}}, {{session_date}}, {{reason}} (one plain sentence).
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+Send as early as you can. Use the Sessions tab to note the cancellation.

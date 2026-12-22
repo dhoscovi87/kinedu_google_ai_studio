@@ -1,0 +1,94 @@
+/* Kinetic Edu: project gallery page (projects.html).
+   The ring: every project card hangs on the inside of an invisible cylinder, seen from slightly above.
+   Drag or scroll sideways to spin it, click a card to open it large. gallery.js sets the sizes
+   (--face-w, --face-h, --persp, --ring-h) from the stage width, so nothing here is a fixed pixel size.
+   Without JavaScript the ring stays hidden and the grid below shows every project. */
+
+/* ===== page head ===== */
+.gallery-head{padding-block:clamp(20px,3vw,40px) var(--space-5)}
+.gallery-head .lede{color:#D3E1F4}
+.gallery-head__note{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;color:var(--fg-muted);margin-top:var(--space-2)}
+
+/* ===== filters ===== */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:var(--space-5)}
+.filters__label{font-size:14px;color:var(--fg-muted);margin-right:4px}
+.filters__sep{width:1px;height:22px;background:var(--line);margin-inline:6px}
+.filter{font:inherit;font-size:14.5px;font-weight:600;padding:7px 14px;min-height:36px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.filter:hover{background:var(--surface-tint);border-color:rgba(255,255,255,.35)}
+.filter[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+.filter[class*="filter--s-"]::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;margin-right:8px;box-shadow:0 0 8px var(--c);vertical-align:1px}
+.filter--s-build{--c:var(--build)}.filter--s-code{--c:var(--code)}.filter--s-sense{--c:var(--sense)}.filter--s-think{--c:var(--think)}.filter--s-create{--c:var(--create)}
+.filters__count{margin-left:auto;font-size:14px;color:var(--fg-muted)}
+
+/* ===== the ring ===== */
+.ring-wrap{position:relative;width:100%;overflow:hidden}
+html:not(.js) .ring-wrap{display:none}
+.ring-stage{
+  position:relative;height:var(--ring-h,340px);overflow:hidden;
+  perspective:var(--persp,1100px);perspective-origin:50% 42%;
+  cursor:grab;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+}
+.ring-stage.is-dragging{cursor:grabbing}
+.ring-stage:focus-visible{box-shadow:0 0 0 3px var(--ring) inset}
+/* a soft floor the ring stands on */
+.ring-stage::before{content:"";position:absolute;left:50%;top:50%;width:min(92%,900px);height:38%;translate:-50% -8%;border-radius:50%;background:radial-gradient(closest-side,rgba(62,224,204,.22),rgba(76,141,255,.08) 60%,transparent);filter:blur(10px);pointer-events:none}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.ring__card{
+  position:absolute;left:0;top:0;width:var(--face-w);height:var(--face-h);
+  margin-left:calc(var(--face-w) / -2);margin-top:calc(var(--face-h) / -2);
+  transform-style:preserve-3d;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;
+}
+.ring__face{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:#0A1A33;border:1px solid rgba(255,255,255,.16);box-shadow:0 22px 44px -18px rgba(0,0,0,.85);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ring__face--back{transform:rotateY(180deg)}
+.ring__face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+/* cards further round the back sit in shadow (gallery.js writes --dim per card) */
+.ring__face::after{content:"";position:absolute;inset:0;background:#06132A;opacity:var(--dim,0);pointer-events:none}
+.ring__card:hover .ring__face,.ring__card:focus-visible .ring__face{border-color:rgba(255,255,255,.5)}
+.ring__hint{position:absolute;z-index:2;left:50%;bottom:8px;translate:-50% 0;font-size:13px;color:var(--fg-muted);background:rgba(10,26,51,.6);padding:5px 12px;border-radius:var(--radius-pill);pointer-events:none;white-space:nowrap;transition:opacity .4s}
+.ring-stage.is-touched .ring__hint{opacity:0}
+.ring-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--fg-muted);font-size:16px;padding:20px;text-align:center}
+
+/* the caption under the ring: what is at the front right now, plus the controls */
+.ring-caption{display:grid;gap:var(--space-4);align-items:center;margin:var(--space-4) auto 0;max-width:820px;padding:14px 16px}
+@media (min-width:640px){.ring-caption{grid-template-columns:1fr auto;padding:16px 20px}}
+.ring-caption__title{font-family:var(--font-head);font-weight:600;font-size:clamp(18px,2.4vw,24px);line-height:1.15;color:#fff}
+.ring-caption__meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}
+.ring-caption__meta .chip{font-size:13px;padding:2px 10px}
+.ring-caption__desc{margin-top:8px;color:#D3E1F4;font-size:15.5px;line-height:1.45}
+.ring-caption__btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ring-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(10,26,51,.55);color:#fff;cursor:pointer;padding:0;flex:none}
+.ring-btn:hover{background:rgba(255,255,255,.18)}
+.ring-btn svg{width:18px;height:18px}
+.ring-caption .btn{min-height:44px;padding:8px 18px;font-size:15.5px}
+.ring-caption__pos{font-size:13px;color:var(--fg-muted);min-width:4.5em;text-align:center}
+
+/* ===== project grid (also the no-JavaScript version) ===== */
+.project-card{cursor:pointer}
+.project-card__open{margin-top:auto;align-self:flex-start;margin-inline:var(--space-3);font:inherit;font-size:15px;font-weight:600;color:var(--link);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.project-card__open:hover{color:var(--link-hover)}
+html:not(.js) .project-card__open{display:none}
+.project-card[hidden]{display:none}
+.grid-empty{padding:var(--space-6);text-align:center;color:var(--fg-muted);border:1px dashed var(--line);border-radius:var(--radius-card)}
+
+/* ===== lightbox ===== */
+.lightbox{border:0;padding:0;margin:auto;max-width:min(1040px,calc(100vw - 32px));width:100%;max-height:calc(100dvh - 32px);background:transparent;color:#fff;overflow:visible}
+.lightbox::backdrop{background:rgba(5,12,28,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lightbox__box{display:grid;gap:0;border-radius:24px;overflow:hidden;background:linear-gradient(165deg,#16335C,#0A1A33);border:1px solid rgba(255,255,255,.2);box-shadow:0 50px 90px -30px rgba(0,0,0,.9);transform:scale(.92);opacity:0;transition:transform .32s var(--ease),opacity .25s var(--ease);max-height:calc(100dvh - 32px)}
+.lightbox[open] .lightbox__box.is-in{transform:scale(1);opacity:1}
+@media (min-width:860px){.lightbox__box{grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr)}}
+.lightbox__media{background:#06132A;line-height:0;min-height:0}
+.lightbox__media img{width:100%;height:100%;max-height:min(62vh,640px);object-fit:cover;display:block}
+@media (min-width:860px){.lightbox__media img{max-height:calc(100dvh - 32px)}}
+.lightbox__body{padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;gap:var(--space-3);min-height:0;overflow:auto}
+.lightbox__body h2{font-family:var(--font-head);font-size:clamp(22px,2.6vw,30px);line-height:1.12;color:#fff}
+.lightbox__body p{color:#D3E1F4}
+.lightbox__nav{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:var(--space-3);border-top:1px solid rgba(255,255,255,.14)}
+.lightbox__nav .ring-caption__pos{margin-inline:auto}
+.lightbox__close{position:absolute;top:12px;right:12px;z-index:2}
+body.lightbox-open{overflow:hidden}
+.lightbox__body .placeholder{background:#FFF0C7;color:#4a3300}
+
+/* ===== calm mode and reduced motion: the ring holds still; the buttons still turn it ===== */
+html[data-calm="true"] .ring-stage::before{filter:none}
+@media (prefers-reduced-motion:reduce){.ring-stage::before{filter:none}}

@@ -1,0 +1,53 @@
+Subject: You're on the waitlist
+
+==== VARIANT A: waitlist joined ====
+
+Hi {{parent_first_name}},
+
+{{session_name}} on {{session_date}} is full, and we have put {{child_first_name}} on the waitlist.
+[OPTIONAL: Your place in line: {{waitlist_position}}]
+
+If a spot opens, we email you right away. You will have [PLACEHOLDER: 24 hours] to claim it before it goes to the next family.
+
+Want to try another date? {{site_url}}/index.html#schedule
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== VARIANT B: a spot opened ====
+Subject: A spot opened for {{child_first_name}}
+
+Hi {{parent_first_name}},
+
+Good news: a spot opened for {{child_first_name}} at {{session_name}}.
+
+{{session_date}}, {{session_time}} PT
+{{venue}}
+
+Claim it by {{claim_by}} ([PLACEHOLDER: 24 hours] from now): {{claim_url}}
+If we don't hear from you by then, the spot goes to the next family on the waitlist.
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: variant A when a family joins the waitlist, variant B when a spot opens.
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{session_name}}, {{session_date}}, {{session_time}}, {{venue}}, {{waitlist_position}} (optional), {{claim_by}}, {{claim_url}}, {{site_url}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+Waitlist is first come, first served [PLACEHOLDER: confirm]. Use the Waitlist tab to track offers.

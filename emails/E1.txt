@@ -1,0 +1,43 @@
+Subject: Thanks, you're on the Kinetic Edu list
+
+Hi {{parent_first_name}},
+
+Thanks for joining the Kinetic Edu list. We have your note about {{children_summary}}.
+
+Kinetic Edu is a mobile STEM and robotics learning lab for kids ages 5 to 14 in Tracy and Mountain House. Every child starts from their own starting point, and we plan a growth path together with you.
+
+NEXT LAB DATES
+Pilot Day 1: Saturday, Nov 7, 2026, 9:30 am to 12:30 pm PT at [PLACEHOLDER: venue]. Pilot price: $75 per child. [EDIT: owner-supplied, confirm before sending]
+More dates: [PLACEHOLDER: next lab dates]
+
+A GOOD NEXT STEP
+Find your child's starting point. It takes about 2 minutes, with no account:
+{{site_url}}/start.html
+You get a starting point and a growth path, and you can change anything.
+
+You told us you are interested in: {{interested_in}}.
+If that includes After-School Clubs, Homeschool Workshops, Host a Lab or the Cutebot Pro Track (ages 13 to 14), those are coming soon. We will email you when they open.
+
+[OPTIONAL: keep this paragraph only if a child's age is under 5 or over 14]
+We will check fit for {{child_first_name_1}} and reply within [PLACEHOLDER: response time].
+
+Questions? Just reply to this email. We reply within [PLACEHOLDER: response time].
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+To stop emails like this, reply with the word "stop". [PLACEHOLDER: add a mailing address here if your counsel advises]
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: right after someone submits the interest form (intent = interest).
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{children_summary}} (first names and ages, for example "Mia (7), Leo (10)"), {{child_first_name_1}}, {{site_url}}, {{interested_in}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
+After Nov 7, 2026, update or remove the Pilot Day 1 line.

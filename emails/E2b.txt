@@ -1,0 +1,31 @@
+Subject: One quick thing before {{child_first_name}}'s first lab
+
+Hi {{parent_first_name}},
+
+We are looking forward to meeting {{child_first_name}} at {{session_name}} on {{session_date}}.
+
+One quick thing before then: the full starting point. It takes about 12 minutes. {{child_first_name}} does a short play activity with a grown-up nearby, and you answer a few questions. It helps the lab lead plan a project that fits {{child_first_name}}. Afterward you review the growth path and can change anything.
+
+Start here: {{site_url}}/start.html?mode=full&rec={{rec}}
+
+Nothing is sent to us until you press Save, and no account is needed.
+
+If it is easier, we can also do it at the lab on a tablet. Just reply and tell us.
+
+[PLACEHOLDER: founder first name]
+Kinetic Edu
+
+--
+Kinetic Edu
+Serving Tracy, Mountain House and nearby, CA
+Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
+
+Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
+To stop emails like this, reply with the word "stop". [PLACEHOLDER: add a mailing address here if your counsel advises]
+
+==== OWNER NOTES (delete everything from this line down before sending) ====
+Sent when: after a family books without a starting point on file.
+From: Kinetic Edu <[PLACEHOLDER: domain email]>. Send a plain-text version.
+Merge fields: {{parent_first_name}}, {{child_first_name}}, {{session_name}}, {{session_date}}, {{rec}} (leave the code out of the link if there is none), {{site_url}}.
+Before sending: replace every {{field}} and resolve every [PLACEHOLDER] and [EDIT] mark.
+Rules: first names only, never a child's full name in a subject line. Use "starting point" and "growth path".
