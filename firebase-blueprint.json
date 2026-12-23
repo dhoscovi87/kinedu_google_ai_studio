@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "Admin Marker",
+      "description": "Trusted database marker denoting a Kinetic Edu administrator UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified administrator email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was recorded."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "FamilyProfile": {
+      "title": "Family Profile",
+      "description": "Parent/guardian account profile storing nickname-only child info (COPPA-safe). Contains PII (email) restricted strictly to owner and admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning parent."
+        },
+        "parentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Parent or guardian display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Parent contact email (verified via Google Auth)."
+        },
+        "childNickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Child first name or nickname only (no full names)."
+        },
+        "ageTrack": {
+          "type": "string",
+          "enum": ["5-7", "8-12", "13-14"],
+          "description": "Selected Kinetic Edu pathway."
+        },
+        "memberStatus": {
+          "type": "string",
+          "enum": ["active", "paused"],
+          "description": "Member portal and games access flag (defaults to active for testers)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["ownerId", "parentName", "email", "childNickname", "ageTrack", "memberStatus", "createdAt", "updatedAt"]
+    },
+    "LabSession": {
+      "title": "Lab Session",
+      "description": "Publicly browsable class time slot with atomic seat counting.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "dateIso": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "timeLabel": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "ageTrack": {
+          "type": "string",
+          "enum": ["all", "5-7", "8-12", "13-14"]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "priceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "capacity": {
+          "type": "integer"
+        },
+        "bookedCount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "full", "closed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "dateIso", "dateLabel", "timeLabel", "ageTrack", "location", "priceLabel", "capacity", "bookedCount", "status", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Class Booking",
+      "description": "Parent reservation for a specific lab session time slot. Deterministic ID {sessionId}_{ownerId} prevents duplicate bookings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "sessionDate": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60
+        },
+        "parentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "childNickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "ageTrack": {
+          "type": "string",
+          "enum": ["5-7", "8-12", "13-14"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "sessionId", "sessionTitle", "sessionDate", "parentName", "email", "childNickname", "ageTrack", "notes", "status", "createdAt", "updatedAt"]
+    },
+    "AssignmentProgress": {
+      "title": "Post-Lesson Assignment Progress",
+      "description": "Completion record for an interactive robot component assignment quiz.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lessonId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lessonTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "score": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "lessonId", "lessonTitle", "score", "total", "completed", "createdAt", "updatedAt"]
+    },
+    "MerchRequest": {
+      "title": "Merch Pre-Order Request",
+      "description": "Zero-inventory tester pre-order interest request for Kinetic Edu apparel and gear.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "size": {
+          "type": "string",
+          "enum": ["Youth S", "Youth M", "Youth L", "Adult S", "Adult M", "Adult L", "Adult XL", "One Size"]
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "fulfilled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "itemId", "itemName", "size", "quantity", "email", "notes", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Administrator marker documents for RBAC verification."
+    },
+    "/families/{userId}": {
+      "schema": { "$ref": "#/entities/FamilyProfile" },
+      "description": "Private parent profile documents containing child nickname and email."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LabSession" },
+      "description": "Publicly readable lab time slots with capacity and atomic seat counters."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Private class reservations linked atomically to sessions/{sessionId}."
+    },
+    "/assignments/{progressId}": {
+      "schema": { "$ref": "#/entities/AssignmentProgress" },
+      "description": "Private post-lesson component assignment quiz completion records."
+    },
+    "/merchRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/MerchRequest" },
+      "description": "Private merch pre-order interest requests."
+    }
+  }
+}

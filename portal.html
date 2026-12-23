@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member Portal &amp; Class Booking | Kinetic Edu</title>
+<meta name="description" content="Sign in to book Saturday Lab time slots, manage your child's growth track, unlock kinetic_edu member games, and track post-lesson assignments.">
+<meta name="theme-color" content="#0A1A33">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/mvp.css">
+<script>document.documentElement.className+=' js'</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<aside class="utility-bar" aria-label="Service area and display options"><div class="container"><span>Serving Tracy &amp; Mountain House, CA</span><span>Email us at: <a data-contact-email href="mailto:dhosco+kineticedu@mail.grokbot.com">dhosco+kineticedu@mail.grokbot.com</a> <button class="calm-toggle calm-toggle--bar" type="button" aria-pressed="false" title="Turns off 3D movement and animations">Calm mode</button></span></div></aside>
+
+<header class="site-header" id="site-header">
+<div class="container">
+<a class="brand" href="index.html" aria-label="Kinetic Edu home">
+<svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#fff"/><path d="M10 7v18M10 16l9-9M10 16l9 9" stroke="#13233F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23" cy="7" r="2.5" fill="#FFC23D"/><circle cx="23" cy="25" r="2.5" fill="#F26B1D"/></svg>
+<span data-brand>Kinetic Edu</span>
+</a>
+<nav class="nav" aria-label="Main">
+<a href="curriculum.html">Curriculum</a>
+<a href="assignments.html">Assignments</a>
+<a href="games.html">Games</a>
+<a href="merch.html">Merch</a>
+<a href="projects.html">Projects</a>
+</nav>
+<div class="header-actions">
+<a class="btn btn--teal mobile-start" href="portal.html" aria-current="page">Portal</a>
+<a class="btn btn--teal nav-cta" href="portal.html" aria-current="page">Member Portal</a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-panel" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+</div>
+</header>
+
+<div class="mobile-panel" id="mobile-panel" role="dialog" aria-modal="true" aria-label="Menu">
+<div class="mobile-panel__top">
+<span class="brand"><span data-brand>Kinetic Edu</span></span>
+<button class="menu-toggle mobile-close" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+<nav aria-label="Mobile">
+<a href="index.html">Home</a>
+<a href="curriculum.html">Curriculum</a>
+<a href="assignments.html">Assignments</a>
+<a href="games.html">Games</a>
+<a href="merch.html">Merch</a>
+<a href="projects.html">Projects</a>
+<a href="portal.html" aria-current="page">Member Portal</a>
+</nav>
+</div>
+
+<main id="main">
+<section class="mvp-hero">
+<div class="container">
+<div class="mvp-hero__head">
+<p class="eyebrow">Kinetic Edu Member Portal</p>
+<h1>Class booking, member games &amp; progress</h1>
+<p class="lede">Sign in as a parent or guardian to reserve open lab time slots with live seat counts, save your child's component quiz progress, and unlock the <strong>kinetic_edu</strong> games area.</p>
+</div>
+</div>
+</section>
+
+<section class="section section--ink" aria-label="Member portal workspace">
+<div class="container">
+
+<!-- Loading state -->
+<div id="portal-loading" class="card">
+<p class="status-muted">Checking member session…</p>
+</div>
+
+<!-- Signed-out Gate -->
+<div id="portal-logged-out" class="gate-card" hidden>
+<div class="stack">
+<h2>Parent &amp; tester sign-in</h2>
+<p class="lede">Use Google Sign-In to create your free family profile. We store parent email and child nickname only — never child full names or passwords.</p>
+<ul class="curr-reqs">
+<li>Book live Saturday Lab time slots with real seat tracking</li>
+<li>Unlock the member-only <strong>kinetic_edu</strong> robotics &amp; AI games area</li>
+<li>Save post-lesson robot component assignment scores</li>
+<li>Submit zero-payment merch pre-order requests</li>
+</ul>
+</div>
+<div class="gate-card__box">
+<p class="small muted">Tester access opens immediately after sign-in.</p>
+<button type="button" class="btn btn--primary" id="btn-google-signin">Sign in with Google <span class="arrow" aria-hidden="true">→</span></button>
+<p class="status-err" id="auth-error" hidden></p>
+</div>
+</div>
+
+<!-- Signed-in Portal -->
+<div id="portal-app" hidden>
+<div class="portal-bar">
+<div class="portal-bar__who">
+<strong id="who-name">Welcome</strong>
+<span class="small muted" id="who-meta">Signed in</span>
+</div>
+<div class="cluster">
+<a class="btn btn--secondary" href="games.html">Open Games Area</a>
+<button type="button" class="btn btn--secondary" id="btn-signout">Sign out</button>
+</div>
+</div>
+
+<div class="portal-kpi">
+<div class="kpi-card"><span class="kpi-card__val" id="kpi-bookings">0</span><span class="kpi-card__lbl">Active bookings</span></div>
+<div class="kpi-card"><span class="kpi-card__val" id="kpi-assignments">0</span><span class="kpi-card__lbl">Assignments completed</span></div>
+<a class="kpi-card kpi-card--link" href="merch.html"><span class="kpi-card__val" id="kpi-merch">0</span><span class="kpi-card__lbl">Merch requests →</span></a>
+<div class="kpi-card"><span class="kpi-card__val" id="kpi-status">Active</span><span class="kpi-card__lbl">Member access</span></div>
+</div>
+
+<div class="portal-tabs" role="tablist" aria-label="Portal sections">
+<button type="button" class="portal-tab" role="tab" data-ptab="slots" aria-selected="true">Book Time Slots</button>
+<button type="button" class="portal-tab" role="tab" data-ptab="profile" aria-selected="false">Family Profile</button>
+<button type="button" class="portal-tab" role="tab" data-ptab="my-activity" aria-selected="false">My Activity</button>
+<button type="button" class="portal-tab" role="tab" data-ptab="admin" aria-selected="false" id="tab-admin" hidden>Admin Console</button>
+</div>
+
+<!-- TAB: Book Time Slots -->
+<div data-ppanel="slots">
+<div class="stack" style="margin-bottom:20px">
+<p class="small muted" id="slot-feedback" aria-live="polite">Choose a lab session below. Seat counts update live and no payment is collected on this tester MVP.</p>
+</div>
+<div id="slot-list" class="slot-list">
+<div class="card"><p class="status-muted">Loading upcoming lab slots…</p></div>
+</div>
+</div>
+
+<!-- TAB: Family Profile -->
+<div data-ppanel="profile" hidden>
+<div class="card" style="max-width:640px">
+<h3>Family profile (COPPA-safe)</h3>
+<p class="small muted">Keep your child's name to a first name or nickname only. Choosing an age track personalizes your recommended curriculum path.</p>
+<form id="profile-form" class="form" style="margin-top:12px">
+<div class="field">
+<label class="field__label" for="p_parent_name">Parent or guardian name</label>
+<input type="text" id="p_parent_name" name="parentName" required minlength="2" maxlength="80">
+</div>
+<div class="grid grid--2">
+<div class="field">
+<label class="field__label" for="p_child_nick">Child nickname or first name</label>
+<input type="text" id="p_child_nick" name="childNickname" required minlength="1" maxlength="30">
+</div>
+<div class="field">
+<label class="field__label" for="p_age_track">Age pathway</label>
+<select id="p_age_track" name="ageTrack" required>
+<option value="5-7">Little Builders (5–7)</option>
+<option value="8-12" selected>Robot Engineers (8–12)</option>
+<option value="13-14">Cutebot Pro Track (13–14)</option>
+</select>
+</div>
+</div>
+<div class="cluster">
+<button type="submit" class="btn btn--teal">Save profile</button>
+<span id="profile-status" class="status-muted" aria-live="polite"></span>
+</div>
+</form>
+</div>
+</div>
+
+<!-- TAB: My Activity -->
+<div data-ppanel="my-activity" hidden>
+<div class="grid grid--2">
+<div class="card">
+<h3>My class reservations</h3>
+<div id="my-bookings-list" class="stack"><p class="status-muted">No reservations yet.</p></div>
+</div>
+<div class="card">
+<h3>Completed assignments</h3>
+<div id="my-assignments-list" class="stack"><p class="status-muted">Complete a component quiz to see it here.</p></div>
+<p style="margin-top:8px"><a class="link-arrow" href="assignments.html">Open Component Assignments →</a></p>
+</div>
+</div>
+<div class="card" style="margin-top:20px">
+<h3>My merch pre-order requests</h3>
+<div id="my-merch-list" class="stack"><p class="status-muted">No merch requests yet.</p></div>
+<p style="margin-top:8px"><a class="link-arrow" href="merch.html">Browse Kinetic Edu Merch →</a></p>
+</div>
+</div>
+
+<!-- TAB: Admin Console (visible only to verified admins) -->
+<div data-ppanel="admin" hidden>
+<div class="stack" style="gap:24px">
+<div class="card">
+<div class="cluster" style="justify-content:space-between">
+<div>
+<h3>Manage lab time slots</h3>
+<p class="small muted">Seed 3 starter Saturday slots or add custom sessions for testers.</p>
+</div>
+<button type="button" class="btn btn--teal" id="btn-seed-slots">Seed 3 Sample Slots</button>
+</div>
+<p id="admin-status" class="status-muted" aria-live="polite"></p>
+<form id="admin-slot-form" class="form" style="margin-top:8px">
+<div class="grid grid--3">
+<div class="field"><label class="field__label" for="s_title">Session title</label><input type="text" id="s_title" placeholder="Saturday Robotics Lab" required maxlength="100"></div>
+<div class="field"><label class="field__label" for="s_date_iso">Date (YYYY-MM-DD)</label><input type="text" id="s_date_iso" placeholder="2027-01-16" pattern="\d{4}-\d{2}-\d{2}" required maxlength="10"></div>
+<div class="field"><label class="field__label" for="s_date_label">Display date</label><input type="text" id="s_date_label" placeholder="Sat, Jan 16, 2027" required maxlength="40"></div>
+</div>
+<div class="grid grid--4">
+<div class="field"><label class="field__label" for="s_time_label">Time window</label><input type="text" id="s_time_label" placeholder="9:30 am – 12:30 pm" required maxlength="40"></div>
+<div class="field"><label class="field__label" for="s_track">Age track</label><select id="s_track"><option value="all">All (5–14)</option><option value="5-7">5–7</option><option value="8-12">8–12</option><option value="13-14">13–14</option></select></div>
+<div class="field"><label class="field__label" for="s_price">Price label</label><input type="text" id="s_price" value="$75 Pilot" required maxlength="30"></div>
+<div class="field"><label class="field__label" for="s_cap">Capacity</label><input type="text" id="s_cap" value="8" pattern="\d{1,2}" required maxlength="2"></div>
+</div>
+<div class="field"><label class="field__label" for="s_loc">Location note</label><input type="text" id="s_loc" value="Tracy / Mountain House area, CA" required maxlength="120"></div>
+<div><button type="submit" class="btn btn--secondary">Add time slot</button></div>
+</form>
+</div>
+
+<div class="card">
+<h3>All tester bookings</h3>
+<div class="mvp-table-wrap"><table class="mvp-table"><thead><tr><th>Session</th><th>Parent</th><th>Child</th><th>Track</th><th>Status</th></tr></thead><tbody id="admin-bookings-body"><tr><td colspan="5" class="muted">No bookings yet.</td></tr></tbody></table></div>
+</div>
+
+<div class="card">
+<h3>All merch pre-order requests</h3>
+<div class="mvp-table-wrap"><table class="mvp-table"><thead><tr><th>Item</th><th>Size</th><th>Qty</th><th>Email</th><th>Status</th></tr></thead><tbody id="admin-merch-body"><tr><td colspan="5" class="muted">No merch requests yet.</td></tr></tbody></table></div>
+</div>
+
+<div class="card">
+<h3>Registered families</h3>
+<div class="mvp-table-wrap"><table class="mvp-table"><thead><tr><th>Parent</th><th>Child</th><th>Email</th><th>Track</th><th>Member</th></tr></thead><tbody id="admin-families-body"><tr><td colspan="5" class="muted">No families yet.</td></tr></tbody></table></div>
+</div>
+</div>
+</div>
+
+</div><!-- /portal-app -->
+</div>
+</section>
+</main>
+
+<footer class="site-footer" id="contact">
+<div class="container">
+<div class="footer-grid">
+<div><a class="brand" href="index.html"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#fff"/><path d="M10 7v18M10 16l9-9M10 16l9 9" stroke="#13233F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23" cy="7" r="2.5" fill="#FFC23D"/><circle cx="23" cy="25" r="2.5" fill="#F26B1D"/></svg><span data-brand>Kinetic Edu</span></a><p style="margin-top:12px">Mobile STEM &amp; robotics learning lab, built around your child.</p><p style="margin-top:8px">Serving Tracy, Mountain House &amp; nearby San Joaquin County, CA</p></div>
+<div><h2>Explore</h2><ul><li><a href="curriculum.html">Curriculum &amp; Lesson Plans</a></li><li><a href="assignments.html">Post-Lesson Assignments</a></li><li><a href="games.html">kinetic_edu Games Area</a></li><li><a href="merch.html">Merch</a></li></ul></div>
+<div><h2>Contact</h2><ul><li><a data-contact-email href="mailto:dhosco+kineticedu@mail.grokbot.com">dhosco+kineticedu@mail.grokbot.com</a></li><li>Email-first support · reply within 1 business day</li></ul></div>
+</div>
+<div class="footer-bottom"><p>Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.</p><div class="footer-bottom__links"><span>© 2026 Kinetic Edu</span><a href="privacy.html">Privacy &amp; Photo Policy</a><button class="calm-toggle" type="button" aria-pressed="false">Calm mode</button></div></div>
+</div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+<script type="module" src="assets/js/portal.js"></script>
+</body>
+</html>

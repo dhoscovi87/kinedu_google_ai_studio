@@ -17,6 +17,9 @@
     PORTAL_URL: '',                           // PLACEHOLDER: portal address, used from Phase 3
     BOOKING_URL: '',                          // PLACEHOLDER
     PAYMENT_URL: '',                          // PLACEHOLDER
+    SOCIAL_X: '',                             // PLACEHOLDER: e.g. 'https://x.com/kineticedu'
+    SOCIAL_FACEBOOK: '',                      // PLACEHOLDER: e.g. 'https://facebook.com/kineticedu'
+    SOCIAL_INSTAGRAM: '',                     // PLACEHOLDER: e.g. 'https://instagram.com/kineticedu'
     ANALYTICS_PROVIDER: 'none'                // 'none' | 'cloudflare' | 'goatcounter' | 'plausible'
   };
   window.KINETIC_CONFIG = CONFIG;
@@ -57,6 +60,70 @@
   if (CONFIG.PHONE_SMS) {
     $all('[data-text-us]').forEach(function (el) { el.setAttribute('href', 'sms:' + CONFIG.PHONE_SMS); });
   }
+
+  /* ===== Footer social media links (X, Facebook, Instagram) ===== */
+  (function () {
+    var items = [
+      {
+        key: 'x',
+        label: 'X',
+        url: CONFIG.SOCIAL_X,
+        svg: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>'
+      },
+      {
+        key: 'facebook',
+        label: 'Facebook',
+        url: CONFIG.SOCIAL_FACEBOOK,
+        svg: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M22 12.06C22 6.505 17.523 2 12 2S2 6.505 2 12.06c0 5.022 3.657 9.184 8.438 9.94v-7.03H7.898v-2.91h2.54V9.845c0-2.522 1.492-3.915 3.777-3.915 1.094 0 2.238.197 2.238.197v2.476h-1.26c-1.243 0-1.63.776-1.63 1.572v1.885h2.773l-.443 2.91h-2.33V22C18.343 21.244 22 17.082 22 12.06z"/></svg>'
+      },
+      {
+        key: 'instagram',
+        label: 'Instagram',
+        url: CONFIG.SOCIAL_INSTAGRAM,
+        svg: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
+      }
+    ];
+
+    $all('.site-footer .footer-grid').forEach(function (grid) {
+      if (grid.querySelector('.social-links')) return;
+      var targetCol = grid.lastElementChild || grid;
+      var wrap = doc.createElement('div');
+      wrap.className = 'social-block';
+
+      var row = doc.createElement('div');
+      row.className = 'social-links';
+      row.setAttribute('aria-label', 'Social media');
+
+      var status = doc.createElement('p');
+      status.className = 'social-status';
+      status.setAttribute('aria-live', 'polite');
+
+      items.forEach(function (item) {
+        var isLive = /^https?:\/\//i.test(item.url || '');
+        var el = doc.createElement(isLive ? 'a' : 'button');
+        el.className = 'social-link' + (isLive ? '' : ' is-placeholder');
+        el.setAttribute('data-social', item.key);
+        el.setAttribute('aria-label', isLive ? (CONFIG.BRAND_NAME + ' on ' + item.label) : (item.label + ' (coming soon)'));
+        el.setAttribute('title', isLive ? item.label : (item.label + ' — link coming soon'));
+        el.innerHTML = item.svg;
+        if (isLive) {
+          el.setAttribute('href', item.url);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          el.setAttribute('type', 'button');
+          el.addEventListener('click', function () {
+            status.textContent = CONFIG.BRAND_NAME + ' on ' + item.label + ' — profile coming soon.';
+          });
+        }
+        row.appendChild(el);
+      });
+
+      wrap.appendChild(row);
+      wrap.appendChild(status);
+      targetCol.appendChild(wrap);
+    });
+  })();
 
   /* ===== Header: shrink on scroll ===== */
   var header = $('#site-header');
@@ -353,9 +420,32 @@
         // form.submit() does not fire the submit event again, so there is no loop.
         form.action = next; form.method = 'POST'; HTMLFormElement.prototype.submit.call(form); return;
       }
-      // Not connected: say so plainly instead of pretending the request was sent.
-      status(form, 'This form is not connected yet, so nothing was sent. Please email us at ' + CONFIG.CONTACT_EMAIL + '.', 'error');
+      // Email-direct fallback: prepare a pre-filled email draft to Kinetic Edu so families can send right away.
+      var lines = [];
+      var fd = new FormData(form);
+      fd.forEach(function (val, key) {
+        if (!val || key === 'company' || key === 'form_type') return;
+        lines.push(key.replace(/_/g, ' ') + ': ' + String(val));
+      });
+      var subject = (type === 'booking' ? 'Kinetic Edu Lab Reservation' : 'Kinetic Edu Interest List') +
+        (form.elements['date'] && form.elements['date'].value ? ' (' + form.elements['date'].value + ')' : '');
+      var mailtoHref = 'mailto:' + CONFIG.CONTACT_EMAIL +
+        '?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(lines.join('\n'));
+      var statusEl = $('.form-status', form);
+      if (statusEl) {
+        statusEl.className = 'form-status is-ok';
+        statusEl.innerHTML = '';
+        var msg = doc.createTextNode('Your request summary is ready. ');
+        var link = doc.createElement('a');
+        link.href = mailtoHref;
+        link.textContent = 'Open your email draft to ' + CONFIG.CONTACT_EMAIL + ' →';
+        link.style.color = '#8CF0E3';
+        statusEl.appendChild(msg);
+        statusEl.appendChild(link);
+      }
       if (submit) submit.disabled = false;
+      track('form_draft_ready', { form: type });
     });
 
     // clear the group error as soon as an option is chosen

@@ -1,0 +1,273 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===== Shared primitives =====
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isValidEmail(email) {
+      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'dhoscovi@gmail.com' ||
+        request.auth.token.email == 'dhosco+kineticedu@mail.grokbot.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ===== Validation Blueprints =====
+    function isValidAdminMarker(d) {
+      return d.keys().hasAll(['email', 'createdAt']) &&
+        d.keys().hasOnly(['email', 'createdAt']) &&
+        isValidEmail(d.email) &&
+        d.createdAt is timestamp;
+    }
+
+    function isValidFamily(d) {
+      return d.keys().hasAll(['ownerId', 'parentName', 'email', 'childNickname', 'ageTrack', 'memberStatus', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['ownerId', 'parentName', 'email', 'childNickname', 'ageTrack', 'memberStatus', 'createdAt', 'updatedAt']) &&
+        isValidId(d.ownerId) &&
+        d.parentName is string && d.parentName.size() >= 2 && d.parentName.size() <= 80 &&
+        isValidEmail(d.email) &&
+        d.childNickname is string && d.childNickname.size() >= 1 && d.childNickname.size() <= 30 &&
+        d.ageTrack in ['5-7', '8-12', '13-14'] &&
+        d.memberStatus in ['active', 'paused'] &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidSession(d) {
+      return d.keys().hasAll(['title', 'dateIso', 'dateLabel', 'timeLabel', 'ageTrack', 'location', 'priceLabel', 'capacity', 'bookedCount', 'status', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['title', 'dateIso', 'dateLabel', 'timeLabel', 'ageTrack', 'location', 'priceLabel', 'capacity', 'bookedCount', 'status', 'createdAt', 'updatedAt']) &&
+        d.title is string && d.title.size() >= 3 && d.title.size() <= 100 &&
+        d.dateIso is string && d.dateIso.size() == 10 && d.dateIso.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        d.dateLabel is string && d.dateLabel.size() >= 3 && d.dateLabel.size() <= 40 &&
+        d.timeLabel is string && d.timeLabel.size() >= 3 && d.timeLabel.size() <= 40 &&
+        d.ageTrack in ['all', '5-7', '8-12', '13-14'] &&
+        d.location is string && d.location.size() >= 3 && d.location.size() <= 120 &&
+        d.priceLabel is string && d.priceLabel.size() >= 1 && d.priceLabel.size() <= 30 &&
+        d.capacity is int && d.capacity >= 1 && d.capacity <= 40 &&
+        d.bookedCount is int && d.bookedCount >= 0 && d.bookedCount <= d.capacity &&
+        d.status in ['open', 'full', 'closed'] &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidBooking(d) {
+      return d.keys().hasAll(['ownerId', 'sessionId', 'sessionTitle', 'sessionDate', 'parentName', 'email', 'childNickname', 'ageTrack', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['ownerId', 'sessionId', 'sessionTitle', 'sessionDate', 'parentName', 'email', 'childNickname', 'ageTrack', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(d.ownerId) &&
+        isValidId(d.sessionId) &&
+        d.sessionTitle is string && d.sessionTitle.size() >= 3 && d.sessionTitle.size() <= 100 &&
+        d.sessionDate is string && d.sessionDate.size() >= 3 && d.sessionDate.size() <= 60 &&
+        d.parentName is string && d.parentName.size() >= 2 && d.parentName.size() <= 80 &&
+        isValidEmail(d.email) &&
+        d.childNickname is string && d.childNickname.size() >= 1 && d.childNickname.size() <= 30 &&
+        d.ageTrack in ['5-7', '8-12', '13-14'] &&
+        d.notes is string && d.notes.size() <= 300 &&
+        d.status in ['confirmed', 'cancelled'] &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidAssignment(d) {
+      return d.keys().hasAll(['ownerId', 'lessonId', 'lessonTitle', 'score', 'total', 'completed', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['ownerId', 'lessonId', 'lessonTitle', 'score', 'total', 'completed', 'createdAt', 'updatedAt']) &&
+        isValidId(d.ownerId) &&
+        isValidId(d.lessonId) &&
+        d.lessonTitle is string && d.lessonTitle.size() >= 2 && d.lessonTitle.size() <= 100 &&
+        d.total is int && d.total >= 1 && d.total <= 20 &&
+        d.score is int && d.score >= 0 && d.score <= d.total &&
+        d.completed is bool &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidMerchRequest(d) {
+      return d.keys().hasAll(['ownerId', 'itemId', 'itemName', 'size', 'quantity', 'email', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['ownerId', 'itemId', 'itemName', 'size', 'quantity', 'email', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(d.ownerId) &&
+        isValidId(d.itemId) &&
+        d.itemName is string && d.itemName.size() >= 2 && d.itemName.size() <= 80 &&
+        d.size in ['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL', 'One Size'] &&
+        d.quantity is int && d.quantity >= 1 && d.quantity <= 10 &&
+        isValidEmail(d.email) &&
+        d.notes is string && d.notes.size() <= 200 &&
+        d.status in ['requested', 'fulfilled'] &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    // ===== /admins/{adminId} =====
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(adminId) && isAdmin() && isValidAdminMarker(incoming());
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // ===== /families/{userId} (PII: strict owner or admin) =====
+    match /families/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerified() &&
+        isValidFamily(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().memberStatus == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerified() &&
+        isValidFamily(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['parentName', 'childNickname', 'ageTrack', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // ===== /sessions/{sessionId} (public schedule, atomic +/-1 seat delta on booking) =====
+    match /sessions/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if resource.data.status in ['open', 'full', 'closed'];
+      allow create: if isValidId(sessionId) && isAdmin() &&
+        isValidSession(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId) && isVerified() &&
+        isValidSession(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            // Action: parent reserves 1 seat atomically with /bookings/{sessionId}_{uid}
+            incoming().diff(existing()).affectedKeys().hasOnly(['bookedCount', 'status', 'updatedAt']) &&
+            existing().status == 'open' &&
+            incoming().bookedCount == existing().bookedCount + 1 &&
+            incoming().bookedCount <= existing().capacity &&
+            incoming().status == (incoming().bookedCount >= existing().capacity ? 'full' : 'open') &&
+            !exists(/databases/$(database)/documents/bookings/$(sessionId + '_' + request.auth.uid)) &&
+            existsAfter(/databases/$(database)/documents/bookings/$(sessionId + '_' + request.auth.uid))
+          ) ||
+          (
+            // Action: parent cancels their own confirmed reservation atomically
+            incoming().diff(existing()).affectedKeys().hasOnly(['bookedCount', 'status', 'updatedAt']) &&
+            existing().bookedCount >= 1 &&
+            incoming().bookedCount == existing().bookedCount - 1 &&
+            incoming().status == (existing().status == 'closed' ? 'closed' : 'open') &&
+            exists(/databases/$(database)/documents/bookings/$(sessionId + '_' + request.auth.uid)) &&
+            get(/databases/$(database)/documents/bookings/$(sessionId + '_' + request.auth.uid)).data.status == 'confirmed' &&
+            getAfter(/databases/$(database)/documents/bookings/$(sessionId + '_' + request.auth.uid)).data.status == 'cancelled'
+          )
+        );
+      allow delete: if isValidId(sessionId) && isAdmin();
+    }
+
+    // ===== /bookings/{bookingId} (deterministic ID: {sessionId}_{uid}) =====
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(bookingId) && isVerified() &&
+        isValidBooking(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        bookingId == (incoming().sessionId + '_' + request.auth.uid) &&
+        incoming().status == 'confirmed' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/sessions/$(incoming().sessionId)) &&
+        get(/databases/$(database)/documents/sessions/$(incoming().sessionId)).data.status == 'open' &&
+        getAfter(/databases/$(database)/documents/sessions/$(incoming().sessionId)).data.bookedCount ==
+          get(/databases/$(database)/documents/sessions/$(incoming().sessionId)).data.bookedCount + 1;
+      allow update: if isValidId(bookingId) && isVerified() &&
+        isValidBooking(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().sessionId == existing().sessionId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            // Action: owner cancels their own confirmed booking (terminal state lock prevents re-opening)
+            existing().ownerId == request.auth.uid &&
+            existing().status == 'confirmed' &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            getAfter(/databases/$(database)/documents/sessions/$(existing().sessionId)).data.bookedCount ==
+              get(/databases/$(database)/documents/sessions/$(existing().sessionId)).data.bookedCount - 1
+          )
+        );
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // ===== /assignments/{progressId} =====
+    match /assignments/{progressId} {
+      allow get: if isValidId(progressId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(progressId) && isVerified() &&
+        isValidAssignment(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        progressId == (request.auth.uid + '_' + incoming().lessonId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(progressId) && isVerified() &&
+        isValidAssignment(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().lessonId == existing().lessonId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['score', 'total', 'completed', 'lessonTitle', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(progressId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ===== /merchRequests/{requestId} =====
+    match /merchRequests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(requestId) && isVerified() &&
+        isValidMerchRequest(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'requested' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId) && isAdmin() &&
+        isValidMerchRequest(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(requestId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ===== /test/connection (read-only connectivity check) =====
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

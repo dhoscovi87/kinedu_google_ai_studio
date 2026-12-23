@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kinetic_edu Games Area | Members Only</title>
+<meta name="description" content="Member-only robotics, coding, and AI educational mini-games for Kinetic Edu families.">
+<meta name="theme-color" content="#0A1A33">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/mvp.css">
+<script>document.documentElement.className+=' js'</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<aside class="utility-bar" aria-label="Service area and display options"><div class="container"><span>Serving Tracy &amp; Mountain House, CA</span><span>Email us at: <a data-contact-email href="mailto:dhosco+kineticedu@mail.grokbot.com">dhosco+kineticedu@mail.grokbot.com</a> <button class="calm-toggle calm-toggle--bar" type="button" aria-pressed="false" title="Turns off 3D movement and animations">Calm mode</button></span></div></aside>
+
+<header class="site-header" id="site-header">
+<div class="container">
+<a class="brand" href="index.html" aria-label="Kinetic Edu home">
+<svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#fff"/><path d="M10 7v18M10 16l9-9M10 16l9 9" stroke="#13233F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23" cy="7" r="2.5" fill="#FFC23D"/><circle cx="23" cy="25" r="2.5" fill="#F26B1D"/></svg>
+<span data-brand>Kinetic Edu</span>
+</a>
+<nav class="nav" aria-label="Main">
+<a href="curriculum.html">Curriculum</a>
+<a href="assignments.html">Assignments</a>
+<a href="games.html" aria-current="page">Games</a>
+<a href="merch.html">Merch</a>
+<a href="projects.html">Projects</a>
+</nav>
+<div class="header-actions">
+<a class="btn btn--teal mobile-start" href="portal.html">Portal</a>
+<a class="btn btn--teal nav-cta" href="portal.html">Member Portal</a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-panel" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+</div>
+</header>
+
+<div class="mobile-panel" id="mobile-panel" role="dialog" aria-modal="true" aria-label="Menu">
+<div class="mobile-panel__top">
+<span class="brand"><span data-brand>Kinetic Edu</span></span>
+<button class="menu-toggle mobile-close" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+<nav aria-label="Mobile">
+<a href="index.html">Home</a>
+<a href="curriculum.html">Curriculum</a>
+<a href="assignments.html">Assignments</a>
+<a href="games.html" aria-current="page">Games</a>
+<a href="merch.html">Merch</a>
+<a href="projects.html">Projects</a>
+<a href="portal.html">Member Portal</a>
+</nav>
+</div>
+
+<main id="main">
+<section class="mvp-hero">
+<div class="container">
+<div class="mvp-hero__head">
+<p class="eyebrow">Members Only · kinetic_edu Arcade</p>
+<h1>Learn robotics &amp; AI by playing</h1>
+<p class="lede">Exclusive interactive games unlocked for signed-in Kinetic Edu families. Zero ads, zero chatrooms, zero external trackers.</p>
+</div>
+</div>
+</section>
+
+<section class="section section--ink" aria-label="Member games hub">
+<div class="container">
+
+<div id="games-loading" class="card"><p class="status-muted">Checking member access…</p></div>
+
+<!-- Locked Teaser for Logged-Out Visitors -->
+<div id="games-locked" class="gate-card" hidden>
+<div class="stack">
+<h2>Members-only games area</h2>
+<p class="lede">Sign in with your parent account in the Member Portal to unlock playable robotics, sequencing, and AI mini-games.</p>
+<ul class="curr-reqs">
+<li><strong>Robo-Maze Path Builder</strong> — queue movement commands to solve obstacle mazes</li>
+<li><strong>Sensor Logic Arena</strong> — compare Rule Mode vs Adaptive steering live</li>
+<li><strong>Gesture Chemistry &amp; PID Tuner</strong> — new member games added each cohort</li>
+</ul>
+</div>
+<div class="gate-card__box">
+<p class="small muted" id="games-lock-msg">Parents sign in once; tester member access unlocks immediately.</p>
+<button type="button" class="btn btn--primary" id="games-signin-btn">Sign in to unlock games <span class="arrow" aria-hidden="true">→</span></button>
+<a class="link-arrow" href="portal.html">Go to Member Portal →</a>
+</div>
+</div>
+
+<!-- Unlocked Member Games -->
+<div id="games-unlocked" hidden>
+<div class="portal-bar">
+<div class="portal-bar__who">
+<strong id="games-welcome">Welcome, Maker!</strong>
+<span class="small muted">Member access active · Zero ads · Offline-safe play</span>
+</div>
+<a class="btn btn--secondary" href="assignments.html">Component Assignments →</a>
+</div>
+
+<!-- Playable Game 1: Robo-Maze Path Builder -->
+<div class="card" style="margin-bottom:28px">
+<div class="cluster" style="justify-content:space-between">
+<div>
+<p class="meta-row"><span class="accent-code">Game 1 · Playable Now</span><span class="sep">·</span><span>Build &amp; Code</span></p>
+<h3>Robo-Maze Path Builder</h3>
+<p class="small muted">Queue arrow commands to guide the robot to the golden star while dodging barriers. Great practice before building a real Robot Mouse Maze!</p>
+</div>
+<div class="segmented" role="group" aria-label="Choose maze level">
+<button type="button" data-maze-lvl="0" aria-pressed="true">Level 1</button>
+<button type="button" data-maze-lvl="1" aria-pressed="false">Level 2</button>
+<button type="button" data-maze-lvl="2" aria-pressed="false">Level 3</button>
+</div>
+</div>
+
+<div class="maze-wrap" style="margin-top:14px">
+<div class="maze-grid" id="maze-grid" role="img" aria-label="5 by 5 robot maze board"></div>
+<div class="maze-controls">
+<p class="small muted" id="maze-status" aria-live="polite">Tap arrows to build your program, then press Run.</p>
+<div class="dpad" aria-label="Add direction commands">
+<span></span>
+<button type="button" data-cmd="U" aria-label="Up">↑</button>
+<span></span>
+<button type="button" data-cmd="L" aria-label="Left">←</button>
+<button type="button" data-cmd="D" aria-label="Down">↓</button>
+<button type="button" data-cmd="R" aria-label="Right">→</button>
+</div>
+<div>
+<p class="small muted" style="margin-bottom:6px">Your code queue:</p>
+<div class="cmd-queue" id="cmd-queue" aria-live="polite">Empty — add arrows</div>
+</div>
+<div class="cluster">
+<button type="button" class="btn btn--primary" id="btn-maze-run">Run program</button>
+<button type="button" class="btn btn--secondary" id="btn-maze-clear">Clear</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Game 2 & Upcoming Games -->
+<div class="grid grid--3">
+<div class="card card--tint-mint">
+<p class="meta-row"><span style="color:var(--teal-bright);font-weight:600">Game 2 · Playable</span><span class="sep">·</span><span>Sense &amp; AI</span></p>
+<h3>Mini-AI Sensor Arena</h3>
+<p class="small">Test Rule Mode versus Adaptive steering on the live ultrasonic arena directly on the homepage.</p>
+<a class="link-arrow" href="index.html#gesture" style="margin-top:auto">Open Sensor Arena →</a>
+</div>
+<div class="card">
+<p class="meta-row"><span>Coming Next Cohort</span><span class="sep">·</span><span>Think (AI)</span></p>
+<h3>Gesture Chemistry Lab</h3>
+<p class="small">Pour virtual liquids using live on-device hand tracking (camera stays private — nothing recorded).</p>
+<span class="small muted" style="margin-top:auto">Preview video live on homepage</span>
+</div>
+<div class="card">
+<p class="meta-row"><span>Coming Next Cohort</span><span class="sep">·</span><span>Code &amp; Sense</span></p>
+<h3>Line-Follower Tuner</h3>
+<p class="small">Dial in sensor sensitivity and turn speed to keep a virtual micro:bit car glued to curvy tracks.</p>
+<span class="small muted" style="margin-top:auto">Member preview in development</span>
+</div>
+</div>
+
+</div><!-- /games-unlocked -->
+</div>
+</section>
+</main>
+
+<footer class="site-footer" id="contact">
+<div class="container">
+<div class="footer-grid">
+<div><a class="brand" href="index.html"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#fff"/><path d="M10 7v18M10 16l9-9M10 16l9 9" stroke="#13233F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23" cy="7" r="2.5" fill="#FFC23D"/><circle cx="23" cy="25" r="2.5" fill="#F26B1D"/></svg><span data-brand>Kinetic Edu</span></a><p style="margin-top:12px">Mobile STEM &amp; robotics learning lab, built around your child.</p></div>
+<div><h2>Explore</h2><ul><li><a href="portal.html">Member Portal</a></li><li><a href="curriculum.html">Curriculum</a></li><li><a href="assignments.html">Assignments</a></li><li><a href="merch.html">Merch</a></li></ul></div>
+<div><h2>Contact</h2><ul><li><a data-contact-email href="mailto:dhosco+kineticedu@mail.grokbot.com">dhosco+kineticedu@mail.grokbot.com</a></li><li>Email-first support · reply within 1 business day</li></ul></div>
+</div>
+<div class="footer-bottom"><p>Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.</p><div class="footer-bottom__links"><span>© 2026 Kinetic Edu</span><a href="privacy.html">Privacy &amp; Photo Policy</a><button class="calm-toggle" type="button" aria-pressed="false">Calm mode</button></div></div>
+</div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+<script type="module" src="assets/js/games.js"></script>
+</body>
+</html>
