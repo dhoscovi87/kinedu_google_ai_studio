@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Member Portal &amp; Class Booking | Kinetic Edu</title>
 <meta name="description" content="Sign in to book Saturday Lab time slots, manage your child's growth track, unlock kinetic_edu member games, and track post-lesson assignments.">
+<link rel="canonical" href="https://kineticedu.example/portal.html">
+<meta property="og:title" content="Member Portal &amp; Class Booking | Kinetic Edu">
+<meta property="og:description" content="Sign in to book Saturday Lab time slots, manage your child's growth track, unlock kinetic_edu member games, and track post-lesson assignments.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kineticedu.example/portal.html">
+<meta property="og:image" content="https://kineticedu.example/assets/img/og/og-default.jpg">
+<meta property="og:site_name" content="Kinetic Edu">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A1A33">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -76,8 +86,8 @@
 <!-- Signed-out Gate -->
 <div id="portal-logged-out" class="gate-card" hidden>
 <div class="stack">
-<h2>Parent &amp; tester sign-in</h2>
-<p class="lede">Use Google Sign-In to create your free family profile. We store parent email and child nickname only — never child full names or passwords.</p>
+<h2>Parent &amp; family sign-in</h2>
+<p class="lede">Sign in with <strong>Google</strong> or create a free account with <strong>any email address</strong> (iCloud, Yahoo, Outlook, Gmail, or work email). We store parent email and child nickname only — never child full names.</p>
 <ul class="curr-reqs">
 <li>Book live Saturday Lab time slots with real seat tracking</li>
 <li>Unlock the member-only <strong>kinetic_edu</strong> robotics &amp; AI games area</li>
@@ -86,10 +96,47 @@
 </ul>
 </div>
 <div class="gate-card__box">
-<p class="small muted">Tester access opens immediately after sign-in.</p>
-<button type="button" class="btn btn--primary" id="btn-google-signin">Sign in with Google <span class="arrow" aria-hidden="true">→</span></button>
-<p class="status-err" id="auth-error" hidden></p>
+<button type="button" class="btn btn--primary btn--block" id="btn-google-signin">Continue with Google <span class="arrow" aria-hidden="true">→</span></button>
+<div class="auth-divider" aria-hidden="true"><span>or use any email</span></div>
+<div class="auth-mode-tabs" role="group" aria-label="Email authentication mode">
+<button type="button" class="auth-mode-tab" data-auth-mode="signin" aria-pressed="true">Sign in</button>
+<button type="button" class="auth-mode-tab" data-auth-mode="signup" aria-pressed="false">Create account</button>
 </div>
+<form id="email-auth-form" class="auth-form" novalidate>
+<div class="field" id="auth-name-wrap" hidden>
+<label class="field__label" for="auth-name">Parent or guardian name</label>
+<input type="text" id="auth-name" name="name" minlength="2" maxlength="80" autocomplete="name" placeholder="Jordan Rivera">
+</div>
+<div class="field">
+<label class="field__label" for="auth-email">Email address</label>
+<input type="email" id="auth-email" name="email" required maxlength="160" autocomplete="email" placeholder="you@example.com">
+</div>
+<div class="field">
+<label class="field__label" for="auth-password">Password</label>
+<input type="password" id="auth-password" name="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="At least 8 characters">
+</div>
+<button type="submit" class="btn btn--teal btn--block" id="btn-email-submit">Sign in with email</button>
+<div class="auth-links">
+<button type="button" class="auth-link-btn" id="btn-forgot-password">Forgot password?</button>
+<span class="small muted" id="auth-mode-note">Works with any email provider</span>
+</div>
+</form>
+<p class="status-ok" id="auth-info" aria-live="polite" hidden></p>
+<p class="status-err" id="auth-error" aria-live="polite" hidden></p>
+</div>
+</div>
+
+<!-- Email Verification Gate (for newly created email/password accounts) -->
+<div id="portal-verify-email" class="verify-card" hidden>
+<p class="eyebrow" style="color:var(--yellow)">One quick security step</p>
+<h2>Verify your email address</h2>
+<p class="lede">We sent a verification link to <strong id="verify-email-addr"></strong>. Click the link in your inbox (or spam folder), then press the button below to enter the Member Portal.</p>
+<div class="cluster">
+<button type="button" class="btn btn--primary" id="btn-verify-refresh">I've verified my email — continue <span class="arrow" aria-hidden="true">→</span></button>
+<button type="button" class="btn btn--secondary" id="btn-verify-resend">Resend verification email</button>
+<button type="button" class="btn btn--secondary" id="btn-verify-signout">Sign out</button>
+</div>
+<p class="status-muted" id="verify-status" aria-live="polite"></p>
 </div>
 
 <!-- Signed-in Portal -->
@@ -113,14 +160,14 @@
 </div>
 
 <div class="portal-tabs" role="tablist" aria-label="Portal sections">
-<button type="button" class="portal-tab" role="tab" data-ptab="slots" aria-selected="true">Book Time Slots</button>
-<button type="button" class="portal-tab" role="tab" data-ptab="profile" aria-selected="false">Family Profile</button>
-<button type="button" class="portal-tab" role="tab" data-ptab="my-activity" aria-selected="false">My Activity</button>
-<button type="button" class="portal-tab" role="tab" data-ptab="admin" aria-selected="false" id="tab-admin" hidden>Admin Console</button>
+<button type="button" class="portal-tab" role="tab" id="tab-slots" aria-controls="panel-slots" data-ptab="slots" aria-selected="true" tabindex="0">Book Time Slots</button>
+<button type="button" class="portal-tab" role="tab" id="tab-profile" aria-controls="panel-profile" data-ptab="profile" aria-selected="false" tabindex="-1">Family Profile</button>
+<button type="button" class="portal-tab" role="tab" id="tab-my-activity" aria-controls="panel-my-activity" data-ptab="my-activity" aria-selected="false" tabindex="-1">My Activity</button>
+<button type="button" class="portal-tab" role="tab" id="tab-admin" aria-controls="panel-admin" data-ptab="admin" aria-selected="false" tabindex="-1" hidden>Admin Console</button>
 </div>
 
 <!-- TAB: Book Time Slots -->
-<div data-ppanel="slots">
+<div id="panel-slots" role="tabpanel" aria-labelledby="tab-slots" data-ppanel="slots">
 <div class="stack" style="margin-bottom:20px">
 <p class="small muted" id="slot-feedback" aria-live="polite">Choose a lab session below. Seat counts update live and no payment is collected on this tester MVP.</p>
 </div>
@@ -130,7 +177,7 @@
 </div>
 
 <!-- TAB: Family Profile -->
-<div data-ppanel="profile" hidden>
+<div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" data-ppanel="profile" hidden>
 <div class="card" style="max-width:640px">
 <h3>Family profile (COPPA-safe)</h3>
 <p class="small muted">Keep your child's name to a first name or nickname only. Choosing an age track personalizes your recommended curriculum path.</p>
@@ -162,7 +209,7 @@
 </div>
 
 <!-- TAB: My Activity -->
-<div data-ppanel="my-activity" hidden>
+<div id="panel-my-activity" role="tabpanel" aria-labelledby="tab-my-activity" data-ppanel="my-activity" hidden>
 <div class="grid grid--2">
 <div class="card">
 <h3>My class reservations</h3>
@@ -182,7 +229,7 @@
 </div>
 
 <!-- TAB: Admin Console (visible only to verified admins) -->
-<div data-ppanel="admin" hidden>
+<div id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" data-ppanel="admin" hidden>
 <div class="stack" style="gap:24px">
 <div class="card">
 <div class="cluster" style="justify-content:space-between">

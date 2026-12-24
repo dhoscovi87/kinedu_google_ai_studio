@@ -473,7 +473,7 @@ body.has-mobile-bar{padding-bottom:92px}
 .field__error{font-size:15px;color:#FCA5A5;display:none;align-items:flex-start;gap:6px;font-weight:500}
 .field.has-error .field__error{display:flex}
 .field.has-error input,.field.has-error select,.field.has-error textarea{border-color:#F87171}
-input[type=text],input[type=email],input[type=tel],select,textarea{font:inherit;font-size:17px;color:#EEF5FF;background:rgba(6,16,36,.68);border:2px solid rgba(180,198,224,.34);border-radius:14px;padding:12px 14px;min-height:48px;width:100%}
+input[type=text],input[type=email],input[type=tel],input[type=password],select,textarea{font:inherit;font-size:17px;color:#EEF5FF;background:rgba(6,16,36,.68);border:2px solid rgba(180,198,224,.34);border-radius:14px;padding:12px 14px;min-height:48px;width:100%}
 input::placeholder,textarea::placeholder{color:#8FA8CB}
 select option{background:#0E2547;color:#EEF5FF}
 textarea{min-height:110px;resize:vertical}

@@ -1,6 +1,9 @@
 import {
   initKineticFirebase,
   signInWithGoogle,
+  signInWithEmail,
+  logOut,
+  friendlyAuthError,
   waitForAuth,
   doc,
   getDoc,
@@ -12,13 +15,42 @@ const elLoading = $('games-loading');
 const elLocked = $('games-locked');
 const elUnlocked = $('games-unlocked');
 const elLockMsg = $('games-lock-msg');
+const elSignoutBtn = $('games-signout-btn');
 
 $('games-signin-btn')?.addEventListener('click', async () => {
   try {
     await signInWithGoogle();
   } catch (err) {
-    elLockMsg.textContent = err?.message || 'Sign-in cancelled. Try again anytime.';
+    elLockMsg.className = 'status-err';
+    elLockMsg.textContent = friendlyAuthError(err);
   }
+});
+
+$('games-email-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('games-email')?.value?.trim() || '';
+  const password = $('games-password')?.value || '';
+  const btn = $('games-email-submit');
+  if (!email || !password) {
+    elLockMsg.className = 'status-err';
+    elLockMsg.textContent = 'Enter your email and password, or create a free account in the Member Portal.';
+    return;
+  }
+  if (btn) btn.disabled = true;
+  elLockMsg.className = 'status-muted';
+  elLockMsg.textContent = 'Signing in…';
+  try {
+    await signInWithEmail(email, password);
+  } catch (err) {
+    elLockMsg.className = 'status-err';
+    elLockMsg.textContent = friendlyAuthError(err);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+});
+
+elSignoutBtn?.addEventListener('click', async () => {
+  await logOut();
 });
 
 // ===== Playable Game 1: Robo-Maze Path Builder =====
@@ -139,13 +171,21 @@ $('btn-maze-run')?.addEventListener('click', () => {
   setTimeout(tick, 180);
 });
 
-// Gate games behind Firebase Auth + active member status
+// Gate games behind Firebase Auth + verified email + active member status (fail-closed)
 initKineticFirebase().then((fb) => {
   waitForAuth(async (user) => {
     elLoading.hidden = true;
-    if (!user) {
+    if (elSignoutBtn) elSignoutBtn.hidden = !user;
+    if (!user || !user.emailVerified) {
       elLocked.hidden = false;
       elUnlocked.hidden = true;
+      if (user && !user.emailVerified) {
+        elLockMsg.className = 'status-err';
+        elLockMsg.textContent = 'Please verify your email address in the Member Portal before accessing member games.';
+      } else {
+        elLockMsg.className = 'small muted';
+        elLockMsg.textContent = 'Sign in with Google or any verified family email account.';
+      }
       return;
     }
     try {
@@ -154,6 +194,7 @@ initKineticFirebase().then((fb) => {
       if (data && data.memberStatus === 'paused') {
         elLocked.hidden = false;
         elUnlocked.hidden = true;
+        elLockMsg.className = 'status-err';
         elLockMsg.textContent = 'Your member access is currently paused. Email dhosco+kineticedu@mail.grokbot.com to reactivate.';
         return;
       }
@@ -162,9 +203,16 @@ initKineticFirebase().then((fb) => {
       $('games-welcome').textContent = `Welcome, ${data?.childNickname || user.displayName || 'Maker'}!`;
       loadLevel(0);
     } catch {
-      elLocked.hidden = true;
-      elUnlocked.hidden = false;
-      loadLevel(0);
+      elLocked.hidden = false;
+      elUnlocked.hidden = true;
+      elLockMsg.className = 'status-err';
+      elLockMsg.textContent = 'Could not verify your member access right now. Check your connection and reload to try again.';
     }
   });
+}).catch(() => {
+  elLoading.hidden = true;
+  elLocked.hidden = false;
+  elUnlocked.hidden = true;
+  elLockMsg.className = 'status-err';
+  elLockMsg.textContent = 'Unable to connect to member services right now. Please reload and try again.';
 });

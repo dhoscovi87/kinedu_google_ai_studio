@@ -96,20 +96,25 @@ async function handleRequest(itemId, btn) {
 
   if (!currentUser) {
     msgEl.className = 'status-muted';
-    msgEl.textContent = 'Opening Google Sign-In to save your request…';
-    try {
-      const cred = await signInWithGoogle();
-      if (cred?.user) currentUser = cred.user;
-    } catch {
-      msgEl.className = 'status-err';
-      msgEl.textContent = 'Sign in to reserve merch, or email dhosco+kineticedu@mail.grokbot.com.';
-      return;
-    }
+    msgEl.innerHTML = 'Sign in to save your pre-order request: <a href="portal.html" style="color:#8CF0E3">Sign in with any email →</a> or <button type="button" class="auth-link-btn" data-merch-google>Continue with Google</button>.';
+    msgEl.querySelector('[data-merch-google]')?.addEventListener('click', async () => {
+      try {
+        const cred = await signInWithGoogle();
+        if (cred?.user) {
+          currentUser = cred.user;
+          handleRequest(itemId, btn);
+        }
+      } catch {
+        msgEl.className = 'status-err';
+        msgEl.textContent = 'Sign in via Member Portal (any email) or email dhosco+kineticedu@mail.grokbot.com.';
+      }
+    });
+    return;
   }
 
-  if (!currentUser) {
+  if (!currentUser.emailVerified) {
     msgEl.className = 'status-err';
-    msgEl.textContent = 'Sign in to reserve merch, or email dhosco+kineticedu@mail.grokbot.com.';
+    msgEl.innerHTML = 'Please verify your email in the <a href="portal.html" style="color:#8CF0E3">Member Portal</a> before submitting a pre-order.';
     return;
   }
 
@@ -136,7 +141,11 @@ async function handleRequest(itemId, btn) {
   } catch (err) {
     msgEl.className = 'status-err';
     msgEl.textContent = 'Could not save request. Please try again.';
-    handleFirestoreError(fb.auth, err, OperationType.CREATE, `merchRequests/${reqId}`);
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.CREATE, `merchRequests/${reqId}`);
+    } catch {
+      // Logged safely without unhandled rejection
+    }
   } finally {
     btn.disabled = false;
   }
@@ -148,8 +157,14 @@ initKineticFirebase().then((instance) => {
   fb = instance;
   waitForAuth((user) => {
     currentUser = user;
-    document.getElementById('merch-auth-hint').textContent = user
-      ? `Signed in (${user.email}) — pre-order requests save directly to your Member Portal.`
-      : 'Sign in with Google when requesting to track your sizes in the Member Portal ($0 charged today).';
+    const hint = document.getElementById('merch-auth-hint');
+    if (!hint) return;
+    if (user && user.emailVerified) {
+      hint.textContent = `Signed in (${user.email}) — pre-order requests save directly to your Member Portal.`;
+    } else if (user && !user.emailVerified) {
+      hint.innerHTML = 'Signed in, pending email verification — finish verification in your <a href="portal.html">Member Portal</a> to submit requests.';
+    } else {
+      hint.innerHTML = 'Sign in with Google or any email in the <a href="portal.html">Member Portal</a> to track your sizes ($0 charged today).';
+    }
   });
 }).catch(() => {});
