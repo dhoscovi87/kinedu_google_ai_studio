@@ -269,3 +269,39 @@ describe('Assessment Engine Profiles', () => {
     }
   });
 });
+
+describe('Cloudflare Pages Static Build & _headers', () => {
+  it('builds allowlisted dist/ output without leaking internal repository files', async () => {
+    const { buildStaticSite, PUBLIC_ROOT_FILES } = await import('../scripts/build-static.js');
+    const tmpOut = path.join(ROOT, 'dist');
+    buildStaticSite(tmpOut);
+
+    for (const file of PUBLIC_ROOT_FILES) {
+      assert.ok(fs.existsSync(path.join(tmpOut, file)), `dist/ missing public file ${file}`);
+    }
+    assert.ok(fs.existsSync(path.join(tmpOut, 'assets/css/styles.css')));
+    assert.ok(fs.existsSync(path.join(tmpOut, 'assets/js/portal.js')));
+
+    for (const privatePath of ['server.js', 'package.json', 'firestore.rules', 'security_spec.md', '.env.example', 'docs', 'emails', 'tests', 'src', 'scripts']) {
+      assert.ok(!fs.existsSync(path.join(tmpOut, privatePath)), `dist/ must not expose ${privatePath}`);
+    }
+  });
+
+  it('keeps Cloudflare _headers strict CSP synced with all inline script SHA-256 hashes', () => {
+    const headersFile = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
+    const cspLine = headersFile.split('\n').find((l) => l.trim().startsWith('Content-Security-Policy:')) || '';
+    assert.ok(cspLine, '_headers missing Content-Security-Policy');
+    const scriptSrc = (cspLine.match(/script-src ([^;]+)/) || [])[1] || '';
+    assert.ok(!scriptSrc.includes("'unsafe-inline'"), '_headers script-src must not allow unsafe-inline');
+    assert.ok(!scriptSrc.includes("'unsafe-eval'"), '_headers script-src must not allow unsafe-eval');
+
+    const htmlFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+    for (const file of htmlFiles) {
+      const noComments = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+      for (const m of noComments.matchAll(/<script(?![^>]*src=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/gi)) {
+        const hash = crypto.createHash('sha256').update(m[1], 'utf8').digest('base64');
+        assert.ok(headersFile.includes(`sha256-${hash}`), `_headers missing CSP hash sha256-${hash} for ${file}`);
+      }
+    }
+  });
+});
