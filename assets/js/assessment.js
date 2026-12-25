@@ -490,7 +490,10 @@
     if (tracked[name]) return; tracked[name] = true;
     try { if (typeof root.kineticTrack === 'function') root.kineticTrack(name); } catch (e) { /* never break the page */ }
   }
-  function endpoint() { return (root.KINETIC_CONFIG && root.KINETIC_CONFIG.ASSESSMENT_ENDPOINT) || siteConfig.ASSESSMENT_ENDPOINT || ''; }
+  function endpoint() {
+    var raw = (root.KINETIC_CONFIG && root.KINETIC_CONFIG.ASSESSMENT_ENDPOINT) || siteConfig.ASSESSMENT_ENDPOINT || '';
+    return typeof raw === 'string' && /^https:\/\/[^\s]+$/i.test(raw.trim()) ? raw.trim() : '';
+  }
 
   /* small DOM helper: text always goes in as text, never as HTML */
   function el(tag, attrs, kids) {
@@ -507,7 +510,7 @@
     return n;
   }
   function svgEl(markup) { var t = doc.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstChild; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pick(arr) { return arr[Math.floor(rand() * arr.length)]; }
   function reduceMotion() {
     try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches || doc.documentElement.getAttribute('data-calm') === 'true'; } catch (e) { return false; }

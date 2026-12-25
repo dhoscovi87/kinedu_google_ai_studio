@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kinetic_edu Games Area | Members Only</title>
 <meta name="description" content="Member-only robotics, coding, and AI educational mini-games for Kinetic Edu families.">
+<link rel="canonical" href="https://kineticedu.example/games.html">
+<meta property="og:title" content="kinetic_edu Games Area | Members Only">
+<meta property="og:description" content="Member-only robotics, coding, and AI educational mini-games for Kinetic Edu families.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kineticedu.example/games.html">
+<meta property="og:image" content="https://kineticedu.example/assets/img/og/og-default.jpg">
+<meta property="og:site_name" content="Kinetic Edu">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A1A33">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -82,9 +92,24 @@
 </ul>
 </div>
 <div class="gate-card__box">
-<p class="small muted" id="games-lock-msg">Parents sign in once; tester member access unlocks immediately.</p>
-<button type="button" class="btn btn--primary" id="games-signin-btn">Sign in to unlock games <span class="arrow" aria-hidden="true">→</span></button>
-<a class="link-arrow" href="portal.html">Go to Member Portal →</a>
+<p class="small muted" id="games-lock-msg">Sign in with Google or any verified family email account.</p>
+<button type="button" class="btn btn--primary btn--block" id="games-signin-btn">Continue with Google <span class="arrow" aria-hidden="true">→</span></button>
+<div class="auth-divider" aria-hidden="true"><span>or use any email</span></div>
+<form id="games-email-form" class="auth-form" novalidate>
+<div class="field">
+<label class="field__label" for="games-email">Email address</label>
+<input type="email" id="games-email" name="email" required maxlength="160" autocomplete="email" placeholder="you@example.com">
+</div>
+<div class="field">
+<label class="field__label" for="games-password">Password</label>
+<input type="password" id="games-password" name="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="Your password">
+</div>
+<button type="submit" class="btn btn--teal btn--block" id="games-email-submit">Sign in with email</button>
+</form>
+<div class="auth-links">
+<a class="link-arrow small" href="portal.html">Create account or verify email →</a>
+<button type="button" class="auth-link-btn" id="games-signout-btn" hidden>Sign out</button>
+</div>
 </div>
 </div>
 

@@ -120,19 +120,25 @@ service cloud.firestore {
     // ===== /admins/{adminId} =====
     match /admins/{adminId} {
       allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isAdmin());
-      allow list: if isAdmin();
-      allow create, update: if isValidId(adminId) && isAdmin() && isValidAdminMarker(incoming());
+      allow list: if isAdmin() && request.query.limit <= 100;
+      allow create: if isValidId(adminId) && isAdmin() &&
+        isValidAdminMarker(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(adminId) && isAdmin() &&
+        isValidAdminMarker(incoming()) &&
+        incoming().createdAt == existing().createdAt;
       allow delete: if isValidId(adminId) && isAdmin();
     }
 
     // ===== /families/{userId} (PII: strict owner or admin) =====
     match /families/{userId} {
       allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow list: if isAdmin();
+      allow list: if isAdmin() && request.query.limit <= 100;
       allow create: if isValidId(userId) && isVerified() &&
         isValidFamily(incoming()) &&
         request.auth.uid == userId &&
         incoming().ownerId == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
         incoming().memberStatus == 'active' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
@@ -153,7 +159,7 @@ service cloud.firestore {
     // ===== /sessions/{sessionId} (public schedule, atomic +/-1 seat delta on booking) =====
     match /sessions/{sessionId} {
       allow get: if isValidId(sessionId);
-      allow list: if resource.data.status in ['open', 'full', 'closed'];
+      allow list: if resource.data.status in ['open', 'full', 'closed'] && request.query.limit <= 100;
       allow create: if isValidId(sessionId) && isAdmin() &&
         isValidSession(incoming()) &&
         incoming().createdAt == request.time &&
@@ -190,10 +196,11 @@ service cloud.firestore {
     // ===== /bookings/{bookingId} (deterministic ID: {sessionId}_{uid}) =====
     match /bookings/{bookingId} {
       allow get: if isValidId(bookingId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin()) && request.query.limit <= 100;
       allow create: if isValidId(bookingId) && isVerified() &&
         isValidBooking(incoming()) &&
         incoming().ownerId == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
         bookingId == (incoming().sessionId + '_' + request.auth.uid) &&
         incoming().status == 'confirmed' &&
         incoming().createdAt == request.time &&
@@ -225,7 +232,7 @@ service cloud.firestore {
     // ===== /assignments/{progressId} =====
     match /assignments/{progressId} {
       allow get: if isValidId(progressId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin()) && request.query.limit <= 100;
       allow create: if isValidId(progressId) && isVerified() &&
         isValidAssignment(incoming()) &&
         incoming().ownerId == request.auth.uid &&
@@ -244,16 +251,17 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['score', 'total', 'completed', 'lessonTitle', 'updatedAt'])
           )
         );
-      allow delete: if isValidId(progressId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow delete: if isValidId(progressId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
     }
 
     // ===== /merchRequests/{requestId} =====
     match /merchRequests/{requestId} {
       allow get: if isValidId(requestId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin()) && request.query.limit <= 100;
       allow create: if isValidId(requestId) && isVerified() &&
         isValidMerchRequest(incoming()) &&
         incoming().ownerId == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
         incoming().status == 'requested' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
@@ -262,7 +270,7 @@ service cloud.firestore {
         incoming().ownerId == existing().ownerId &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time;
-      allow delete: if isValidId(requestId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow delete: if isValidId(requestId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
     }
 
     // ===== /test/connection (read-only connectivity check) =====

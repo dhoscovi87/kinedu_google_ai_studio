@@ -1,15 +1,17 @@
 {
-  "name": "react-example",
+  "name": "kinetic-edu-site",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "node server.js",
     "build": "node --check server.js",
+    "build:pages": "node scripts/build-static.js",
     "start": "node server.js",
     "preview": "node server.js",
     "clean": "rm -rf dist",
-    "lint": "node --check server.js"
+    "lint": "node --check server.js && node --check scripts/build-static.js && npx eslint firestore.rules",
+    "test": "node --test tests/site-audit.test.js"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

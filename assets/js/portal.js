@@ -2,8 +2,14 @@ import {
   initKineticFirebase,
   handleFirestoreError,
   OperationType,
-  isAdminUser,
+  checkIsAdmin,
   signInWithGoogle,
+  signUpWithEmail,
+  signInWithEmail,
+  resendVerificationEmail,
+  resetPassword,
+  refreshAuthUser,
+  friendlyAuthError,
   logOut,
   waitForAuth,
   sanitizeText,
@@ -28,13 +34,16 @@ function esc(val) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 const elLoading = $('portal-loading');
 const elOut = $('portal-logged-out');
+const elVerify = $('portal-verify-email');
 const elApp = $('portal-app');
 const elAuthErr = $('auth-error');
+const elAuthInfo = $('auth-info');
 const elSlotList = $('slot-list');
 const elSlotFeedback = $('slot-feedback');
 const elTabAdmin = $('tab-admin');
@@ -45,25 +54,186 @@ let currentProfile = null;
 let currentAdmin = false;
 let sessionsCache = [];
 let myBookingsMap = new Map();
+let authMode = 'signin'; // 'signin' | 'signup'
+let lastResendAt = 0;
 
-// Tab switching
+function showAuthFeedback(msg, isError = true) {
+  if (isError) {
+    if (elAuthInfo) elAuthInfo.hidden = true;
+    if (elAuthErr) {
+      elAuthErr.textContent = msg;
+      elAuthErr.hidden = !msg;
+    }
+  } else {
+    if (elAuthErr) elAuthErr.hidden = true;
+    if (elAuthInfo) {
+      elAuthInfo.textContent = msg;
+      elAuthInfo.hidden = !msg;
+    }
+  }
+}
+
+// Tab switching with ARIA keyboard navigation
 const tabs = Array.from(document.querySelectorAll('[data-ptab]'));
 const panels = Array.from(document.querySelectorAll('[data-ppanel]'));
-function showTab(name) {
-  tabs.forEach((t) => t.setAttribute('aria-selected', t.dataset.ptab === name ? 'true' : 'false'));
+function showTab(name, moveFocus = false) {
+  tabs.forEach((t) => {
+    const active = t.dataset.ptab === name;
+    t.setAttribute('aria-selected', active ? 'true' : 'false');
+    t.setAttribute('tabindex', active ? '0' : '-1');
+    if (active && moveFocus) t.focus();
+  });
   panels.forEach((p) => { p.hidden = p.dataset.ppanel !== name; });
 }
-tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.ptab)));
+tabs.forEach((t) => {
+  t.addEventListener('click', () => showTab(t.dataset.ptab));
+  t.addEventListener('keydown', (e) => {
+    const visibleTabs = tabs.filter((btn) => !btn.hidden);
+    const idx = visibleTabs.indexOf(t);
+    if (idx < 0) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      showTab(visibleTabs[(idx + 1) % visibleTabs.length].dataset.ptab, true);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      showTab(visibleTabs[(idx - 1 + visibleTabs.length) % visibleTabs.length].dataset.ptab, true);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      showTab(visibleTabs[0].dataset.ptab, true);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      showTab(visibleTabs[visibleTabs.length - 1].dataset.ptab, true);
+    }
+  });
+});
+
+// Email Sign-In / Create Account mode switcher
+function setAuthMode(mode) {
+  authMode = mode === 'signup' ? 'signup' : 'signin';
+  document.querySelectorAll('[data-auth-mode]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', btn.dataset.authMode === authMode ? 'true' : 'false');
+  });
+  const isSignup = authMode === 'signup';
+  const nameWrap = $('auth-name-wrap');
+  const nameInput = $('auth-name');
+  const passInput = $('auth-password');
+  const submitBtn = $('btn-email-submit');
+  const forgotBtn = $('btn-forgot-password');
+  if (nameWrap) nameWrap.hidden = !isSignup;
+  if (nameInput) nameInput.required = isSignup;
+  if (passInput) passInput.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+  if (submitBtn) submitBtn.textContent = isSignup ? 'Create account with email' : 'Sign in with email';
+  if (forgotBtn) forgotBtn.hidden = isSignup;
+  showAuthFeedback('', true);
+  showAuthFeedback('', false);
+}
+document.querySelectorAll('[data-auth-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => setAuthMode(btn.dataset.authMode));
+});
 
 // Auth actions
 $('btn-google-signin')?.addEventListener('click', async () => {
-  elAuthErr.hidden = true;
+  showAuthFeedback('', true);
   try {
     await signInWithGoogle();
   } catch (err) {
-    elAuthErr.textContent = err?.message || 'Sign-in was cancelled or blocked. Please try again.';
-    elAuthErr.hidden = false;
+    showAuthFeedback(friendlyAuthError(err), true);
   }
+});
+
+$('email-auth-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = sanitizeText($('auth-email')?.value, 160);
+  const password = $('auth-password')?.value || '';
+  const name = sanitizeText($('auth-name')?.value, 80);
+  const submitBtn = $('btn-email-submit');
+
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    showAuthFeedback('Please enter a valid email address.', true);
+    $('auth-email')?.focus();
+    return;
+  }
+  if (password.length < 8) {
+    showAuthFeedback('Password must be at least 8 characters.', true);
+    $('auth-password')?.focus();
+    return;
+  }
+  if (authMode === 'signup' && name.length < 2) {
+    showAuthFeedback('Please enter the parent or guardian name (at least 2 characters).', true);
+    $('auth-name')?.focus();
+    return;
+  }
+
+  if (submitBtn) submitBtn.disabled = true;
+  showAuthFeedback(authMode === 'signup' ? 'Creating your family account…' : 'Signing in…', false);
+  try {
+    if (authMode === 'signup') {
+      await signUpWithEmail(email, password, name);
+      $('auth-password').value = '';
+    } else {
+      await signInWithEmail(email, password);
+      $('auth-password').value = '';
+    }
+  } catch (err) {
+    showAuthFeedback(friendlyAuthError(err), true);
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+});
+
+$('btn-forgot-password')?.addEventListener('click', async () => {
+  const email = sanitizeText($('auth-email')?.value, 160);
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    showAuthFeedback('Enter your email address above first, then click "Forgot password?".', true);
+    $('auth-email')?.focus();
+    return;
+  }
+  try {
+    await resetPassword(email);
+    showAuthFeedback('If an account exists for that email, a password reset link has been sent.', false);
+  } catch (err) {
+    showAuthFeedback(friendlyAuthError(err), true);
+  }
+});
+
+$('btn-verify-refresh')?.addEventListener('click', async () => {
+  const st = $('verify-status');
+  const btn = $('btn-verify-refresh');
+  if (btn) btn.disabled = true;
+  if (st) { st.className = 'status-muted'; st.textContent = 'Checking verification status…'; }
+  try {
+    const refreshed = await refreshAuthUser();
+    if (refreshed && refreshed.emailVerified) {
+      await enterVerifiedPortal(refreshed);
+    } else if (st) {
+      st.className = 'status-err';
+      st.textContent = 'Not verified yet — click the link in your email inbox (check spam too), then try again.';
+    }
+  } catch (err) {
+    if (st) { st.className = 'status-err'; st.textContent = friendlyAuthError(err); }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+});
+
+$('btn-verify-resend')?.addEventListener('click', async () => {
+  const st = $('verify-status');
+  const now = Date.now();
+  if (now - lastResendAt < 60000) {
+    if (st) { st.className = 'status-muted'; st.textContent = 'Verification email was just sent — please wait a minute before resending.'; }
+    return;
+  }
+  try {
+    await resendVerificationEmail();
+    lastResendAt = now;
+    if (st) { st.className = 'status-ok'; st.textContent = 'Verification link resent! Please check your inbox and spam folder.'; }
+  } catch (err) {
+    if (st) { st.className = 'status-err'; st.textContent = friendlyAuthError(err); }
+  }
+});
+
+$('btn-verify-signout')?.addEventListener('click', async () => {
+  await logOut();
 });
 
 $('btn-signout')?.addEventListener('click', async () => {
@@ -390,12 +560,26 @@ async function loadAdminTables() {
           });
           await loadAdminTables();
         } catch (err) {
-          handleFirestoreError(fb.auth, err, OperationType.UPDATE, `families/${btn.dataset.toggleFam}`);
+          btn.disabled = false;
+          const st = $('admin-status');
+          if (st) {
+            st.className = 'status-err';
+            st.textContent = 'Could not update family status. Please try again.';
+          }
+          try {
+            handleFirestoreError(fb.auth, err, OperationType.UPDATE, `families/${btn.dataset.toggleFam}`);
+          } catch {
+            // Logged safely
+          }
         }
       });
     });
   } catch (err) {
-    handleFirestoreError(fb.auth, err, OperationType.LIST, 'admin');
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.LIST, 'admin');
+    } catch {
+      // Logged safely
+    }
   }
 }
 
@@ -404,12 +588,19 @@ $('profile-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!currentUser) return;
   const st = $('profile-status');
+  const submitBtn = e.target.querySelector('[type="submit"]');
+  const parentName = sanitizeText($('p_parent_name').value, 80);
+  const childNickname = sanitizeText($('p_child_nick').value, 30);
+  const ageTrack = $('p_age_track').value;
+  if (parentName.length < 2 || childNickname.length < 1) {
+    st.className = 'status-err';
+    st.textContent = 'Please enter a valid parent name (2+ chars) and child nickname.';
+    return;
+  }
+  if (submitBtn) submitBtn.disabled = true;
   st.className = 'status-muted';
   st.textContent = 'Saving…';
   try {
-    const parentName = sanitizeText($('p_parent_name').value, 80);
-    const childNickname = sanitizeText($('p_child_nick').value, 30);
-    const ageTrack = $('p_age_track').value;
     await updateDoc(doc(fb.db, 'families', currentUser.uid), {
       parentName,
       childNickname,
@@ -423,7 +614,13 @@ $('profile-form')?.addEventListener('submit', async (e) => {
   } catch (err) {
     st.className = 'status-err';
     st.textContent = 'Could not save profile. Please try again.';
-    handleFirestoreError(fb.auth, err, OperationType.UPDATE, `families/${currentUser.uid}`);
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.UPDATE, `families/${currentUser.uid}`);
+    } catch {
+      // Logged safely
+    }
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 });
 
@@ -491,7 +688,7 @@ async function seedStarterSlots(statusTarget) {
     await loadAllMemberData();
   } catch (err) {
     st.className = 'status-err';
-    st.textContent = `Could not seed slots: ${err?.message || 'permission denied'}`;
+    st.textContent = 'Could not seed slots. Check admin permissions and try again.';
     console.error('seed failed:', err);
   }
 }
@@ -501,6 +698,7 @@ $('btn-seed-slots')?.addEventListener('click', () => seedStarterSlots($('admin-s
 $('admin-slot-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const st = $('admin-status');
+  const submitBtn = e.target.querySelector('[type="submit"]');
   const title = sanitizeText($('s_title').value, 100);
   const dateIso = sanitizeText($('s_date_iso').value, 10);
   const dateLabel = sanitizeText($('s_date_label').value, 40);
@@ -509,8 +707,21 @@ $('admin-slot-form')?.addEventListener('submit', async (e) => {
   const priceLabel = sanitizeText($('s_price').value, 30);
   const capacity = Math.max(1, Math.min(40, parseInt($('s_cap').value, 10) || 8));
   const location = sanitizeText($('s_loc').value, 120);
-  const id = `slot_${dateIso.replace(/-/g, '')}_${Math.random().toString(36).slice(2, 6)}`;
 
+  if (title.length < 3 || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso) || dateLabel.length < 3 || timeLabel.length < 3) {
+    st.className = 'status-err';
+    st.textContent = 'Please check title, YYYY-MM-DD date, display date, and time window.';
+    return;
+  }
+
+  const randPart = (typeof crypto !== 'undefined' && crypto.getRandomValues)
+    ? Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 6)
+    : Math.random().toString(36).slice(2, 8);
+  const id = `slot_${dateIso.replace(/-/g, '')}_${randPart}`;
+
+  if (submitBtn) submitBtn.disabled = true;
+  st.className = 'status-muted';
+  st.textContent = 'Adding time slot…';
   try {
     await setDoc(doc(fb.db, 'sessions', id), {
       title, dateIso, dateLabel, timeLabel, ageTrack, location, priceLabel,
@@ -526,10 +737,35 @@ $('admin-slot-form')?.addEventListener('submit', async (e) => {
     await loadAllMemberData();
   } catch (err) {
     st.className = 'status-err';
-    st.textContent = 'Could not create slot.';
-    handleFirestoreError(fb.auth, err, OperationType.CREATE, `sessions/${id}`);
+    st.textContent = 'Could not create slot. Check fields and permissions.';
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.CREATE, `sessions/${id}`);
+    } catch {
+      // Logged safely
+    }
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 });
+
+async function enterVerifiedPortal(user) {
+  currentUser = user;
+  elOut.hidden = true;
+  if (elVerify) elVerify.hidden = true;
+  elApp.hidden = false;
+  currentAdmin = await checkIsAdmin(fb.db, user);
+  elTabAdmin.hidden = !currentAdmin;
+  try {
+    currentProfile = await ensureProfile(user);
+    renderProfileForm(currentProfile);
+    await loadAllMemberData();
+  } catch (err) {
+    console.error('Portal boot error:', err);
+    elSlotFeedback.className = 'status-err';
+    elSlotFeedback.textContent = 'Unable to load portal data right now. Please try again.';
+    renderSlots();
+  }
+}
 
 // Boot
 initKineticFirebase().then((instance) => {
@@ -539,25 +775,26 @@ initKineticFirebase().then((instance) => {
     elLoading.hidden = true;
     if (!user) {
       elOut.hidden = false;
+      if (elVerify) elVerify.hidden = true;
       elApp.hidden = true;
       elTabAdmin.hidden = true;
       return;
     }
-    elOut.hidden = true;
-    elApp.hidden = false;
-    currentAdmin = isAdminUser(user);
-    elTabAdmin.hidden = !currentAdmin;
-    try {
-      currentProfile = await ensureProfile(user);
-      renderProfileForm(currentProfile);
-      await loadAllMemberData();
-    } catch (err) {
-      console.error('Portal boot error:', err);
-      elSlotFeedback.className = 'status-err';
-      elSlotFeedback.textContent = err?.message || 'Unable to load portal data.';
-      renderSlots();
+    if (!user.emailVerified) {
+      elOut.hidden = true;
+      elApp.hidden = true;
+      elTabAdmin.hidden = true;
+      if (elVerify) {
+        const addr = $('verify-email-addr');
+        if (addr) addr.textContent = user.email || 'your email';
+        const st = $('verify-status');
+        if (st) { st.className = 'status-muted'; st.textContent = ''; }
+        elVerify.hidden = false;
+      }
+      return;
     }
+    await enterVerifiedPortal(user);
   });
-}).catch((err) => {
-  elLoading.innerHTML = `<p class="status-err">${esc(err?.message || 'Unable to connect to portal services.')}</p>`;
+}).catch(() => {
+  elLoading.innerHTML = '<p class="status-err">Unable to connect to portal services right now. Please refresh and try again.</p>';
 });
