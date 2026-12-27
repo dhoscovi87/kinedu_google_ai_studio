@@ -242,11 +242,11 @@ describe('Client-Side & Firestore Security Regressions', () => {
     assert.ok(gamesHtml.includes('id="games-email-form"'));
   });
 
-  it('ensures firestore.rules enforces verified deletes, email ownership, and bounded list limits', () => {
+  it('ensures firestore.rules enforces verified deletes, email ownership, null-doc get guards, and bounded list limits', () => {
     const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
     assert.match(rules, /allow read, write: if false;/);
     const deleteLines = rules.split('\n').filter((l) => l.includes('allow delete:'));
-    assert.ok(deleteLines.length >= 6);
+    assert.ok(deleteLines.length >= 5);
     for (const line of deleteLines) {
       assert.ok(
         line.includes('isVerified()') || line.includes('isAdmin()'),
@@ -256,7 +256,8 @@ describe('Client-Side & Firestore Security Regressions', () => {
     const emailMatches = rules.match(/incoming\(\)\.email == request\.auth\.token\.email/g) || [];
     assert.ok(emailMatches.length >= 3, 'Expected email ownership checks on families, bookings, and merchRequests');
     const listLimits = rules.match(/request\.query\.limit <= 100/g) || [];
-    assert.ok(listLimits.length >= 6, 'Expected bounded query limits on all list rules');
+    assert.ok(listLimits.length >= 5, 'Expected bounded query limits on all list rules');
+    assert.ok(rules.includes('resource == null') && rules.includes('resource != null'), 'Expected null-resource guards on deterministic-ID gets');
   });
 
   it('passes ESLint Firebase security rules validation', () => {

@@ -35,7 +35,6 @@ import {
 
 export const ADMIN_EMAILS = [
   'dhoscovi@gmail.com',
-  'dhosco+kineticedu@mail.grokbot.com',
 ];
 
 export const OperationType = Object.freeze({
@@ -101,15 +100,8 @@ export function isAdminUser(user) {
   return ADMIN_EMAILS.includes(user.email.toLowerCase());
 }
 
-export async function checkIsAdmin(db, user) {
-  if (!user || !user.emailVerified) return false;
-  if (isAdminUser(user)) return true;
-  try {
-    const snap = await getDoc(doc(db, 'admins', user.uid));
-    return snap.exists();
-  } catch {
-    return false;
-  }
+export async function checkIsAdmin(_db, user) {
+  return isAdminUser(user);
 }
 
 export async function signInWithGoogle() {

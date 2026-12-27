@@ -1,5 +1,20 @@
 rules_version = '2';
 
+// Assumed Data Model:
+// - /families/{userId} (ID: uid): ownerId, parentName (2..80), email (verified), childNickname (1..30), ageTrack, memberStatus, createdAt, updatedAt
+// - /sessions/{sessionId}: title (3..100), dateIso (YYYY-MM-DD), dateLabel, timeLabel, ageTrack, location, priceLabel, capacity (1..40), bookedCount (0..capacity), status, createdAt, updatedAt
+// - /bookings/{bookingId} (ID: {sessionId}_{uid}): ownerId, sessionId, sessionTitle, sessionDate, parentName, email (verified), childNickname, ageTrack, notes (<=300), status, createdAt, updatedAt
+// - /assignments/{progressId} (ID: {uid}_{lessonId}): ownerId, lessonId (<=64), lessonTitle, score (0..total), total (1..20), completed, createdAt, updatedAt
+// - /merchRequests/{requestId}: ownerId, itemId (<=64), itemName, size, quantity (1..10), email (verified), notes (<=200), status, createdAt, updatedAt
+// - /test/connection: read-only connectivity check document
+//
+// Access Matrix:
+// - /families/{userId}: get owner/admin; list admin (<=100); create verified owner; update admin or verified owner (profile fields only); delete admin
+// - /sessions/{sessionId}: get/list public (status in open/full/closed, <=100); create/delete admin; update admin or verified atomic +/-1 seat delta paired with /bookings
+// - /bookings/{bookingId}: get admin, owner, or null-doc owner-suffix deterministic ID; list owner/admin (<=100); create verified owner paired with open session +1; update admin or owner confirmed->cancelled paired with session -1; delete admin
+// - /assignments/{progressId}: get admin, owner, or null-doc owner-prefix deterministic ID; list owner/admin (<=100); create/update/delete verified owner or admin
+// - /merchRequests/{requestId}: get admin or existing owner; list owner/admin (<=100); create verified owner (requested); update admin; delete admin or verified owner while requested
+
 service cloud.firestore {
   match /databases/{database}/documents {
     // Global safety net: default deny everything
@@ -15,7 +30,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
     function incoming() {
       return request.resource.data;
@@ -24,24 +39,13 @@ service cloud.firestore {
       return resource.data;
     }
     function isValidEmail(email) {
-      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$');
     }
     function isAdmin() {
-      return isVerified() && (
-        request.auth.token.email == 'dhoscovi@gmail.com' ||
-        request.auth.token.email == 'dhosco+kineticedu@mail.grokbot.com' ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isVerified() && request.auth.token.email == 'dhoscovi@gmail.com';
     }
 
     // ===== Validation Blueprints =====
-    function isValidAdminMarker(d) {
-      return d.keys().hasAll(['email', 'createdAt']) &&
-        d.keys().hasOnly(['email', 'createdAt']) &&
-        isValidEmail(d.email) &&
-        d.createdAt is timestamp;
-    }
-
     function isValidFamily(d) {
       return d.keys().hasAll(['ownerId', 'parentName', 'email', 'childNickname', 'ageTrack', 'memberStatus', 'createdAt', 'updatedAt']) &&
         d.keys().hasOnly(['ownerId', 'parentName', 'email', 'childNickname', 'ageTrack', 'memberStatus', 'createdAt', 'updatedAt']) &&
@@ -93,7 +97,7 @@ service cloud.firestore {
       return d.keys().hasAll(['ownerId', 'lessonId', 'lessonTitle', 'score', 'total', 'completed', 'createdAt', 'updatedAt']) &&
         d.keys().hasOnly(['ownerId', 'lessonId', 'lessonTitle', 'score', 'total', 'completed', 'createdAt', 'updatedAt']) &&
         isValidId(d.ownerId) &&
-        isValidId(d.lessonId) &&
+        isValidId(d.lessonId) && d.lessonId.size() <= 64 &&
         d.lessonTitle is string && d.lessonTitle.size() >= 2 && d.lessonTitle.size() <= 100 &&
         d.total is int && d.total >= 1 && d.total <= 20 &&
         d.score is int && d.score >= 0 && d.score <= d.total &&
@@ -106,7 +110,7 @@ service cloud.firestore {
       return d.keys().hasAll(['ownerId', 'itemId', 'itemName', 'size', 'quantity', 'email', 'notes', 'status', 'createdAt', 'updatedAt']) &&
         d.keys().hasOnly(['ownerId', 'itemId', 'itemName', 'size', 'quantity', 'email', 'notes', 'status', 'createdAt', 'updatedAt']) &&
         isValidId(d.ownerId) &&
-        isValidId(d.itemId) &&
+        isValidId(d.itemId) && d.itemId.size() <= 64 &&
         d.itemName is string && d.itemName.size() >= 2 && d.itemName.size() <= 80 &&
         d.size in ['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL', 'One Size'] &&
         d.quantity is int && d.quantity >= 1 && d.quantity <= 10 &&
@@ -117,22 +121,9 @@ service cloud.firestore {
         d.updatedAt is timestamp;
     }
 
-    // ===== /admins/{adminId} =====
-    match /admins/{adminId} {
-      allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isAdmin());
-      allow list: if isAdmin() && request.query.limit <= 100;
-      allow create: if isValidId(adminId) && isAdmin() &&
-        isValidAdminMarker(incoming()) &&
-        incoming().createdAt == request.time;
-      allow update: if isValidId(adminId) && isAdmin() &&
-        isValidAdminMarker(incoming()) &&
-        incoming().createdAt == existing().createdAt;
-      allow delete: if isValidId(adminId) && isAdmin();
-    }
-
     // ===== /families/{userId} (PII: strict owner or admin) =====
     match /families/{userId} {
-      allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow get: if isValidId(userId) && isSignedIn() && (isAdmin() || request.auth.uid == userId);
       allow list: if isAdmin() && request.query.limit <= 100;
       allow create: if isValidId(userId) && isVerified() &&
         isValidFamily(incoming()) &&
@@ -195,8 +186,14 @@ service cloud.firestore {
 
     // ===== /bookings/{bookingId} (deterministic ID: {sessionId}_{uid}) =====
     match /bookings/{bookingId} {
-      allow get: if isValidId(bookingId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin()) && request.query.limit <= 100;
+      allow get: if isValidId(bookingId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && existing().ownerId == request.auth.uid) ||
+        (resource == null &&
+          bookingId.size() > request.auth.uid.size() + 1 &&
+          bookingId[bookingId.size() - request.auth.uid.size() - 1 : bookingId.size()] == ('_' + request.auth.uid))
+      );
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid) && request.query.limit <= 100;
       allow create: if isValidId(bookingId) && isVerified() &&
         isValidBooking(incoming()) &&
         incoming().ownerId == request.auth.uid &&
@@ -206,7 +203,9 @@ service cloud.firestore {
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
         exists(/databases/$(database)/documents/sessions/$(incoming().sessionId)) &&
+        existsAfter(/databases/$(database)/documents/sessions/$(incoming().sessionId)) &&
         get(/databases/$(database)/documents/sessions/$(incoming().sessionId)).data.status == 'open' &&
+        incoming().sessionTitle == get(/databases/$(database)/documents/sessions/$(incoming().sessionId)).data.title &&
         getAfter(/databases/$(database)/documents/sessions/$(incoming().sessionId)).data.bookedCount ==
           get(/databases/$(database)/documents/sessions/$(incoming().sessionId)).data.bookedCount + 1;
       allow update: if isValidId(bookingId) && isVerified() &&
@@ -222,6 +221,8 @@ service cloud.firestore {
             existing().status == 'confirmed' &&
             incoming().status == 'cancelled' &&
             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            exists(/databases/$(database)/documents/sessions/$(existing().sessionId)) &&
+            existsAfter(/databases/$(database)/documents/sessions/$(existing().sessionId)) &&
             getAfter(/databases/$(database)/documents/sessions/$(existing().sessionId)).data.bookedCount ==
               get(/databases/$(database)/documents/sessions/$(existing().sessionId)).data.bookedCount - 1
           )
@@ -229,10 +230,16 @@ service cloud.firestore {
       allow delete: if isValidId(bookingId) && isAdmin();
     }
 
-    // ===== /assignments/{progressId} =====
+    // ===== /assignments/{progressId} (deterministic ID: {uid}_{lessonId}) =====
     match /assignments/{progressId} {
-      allow get: if isValidId(progressId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin()) && request.query.limit <= 100;
+      allow get: if isValidId(progressId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && existing().ownerId == request.auth.uid) ||
+        (resource == null &&
+          progressId.size() > request.auth.uid.size() + 1 &&
+          progressId[0 : request.auth.uid.size() + 1] == (request.auth.uid + '_'))
+      );
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid) && request.query.limit <= 100;
       allow create: if isValidId(progressId) && isVerified() &&
         isValidAssignment(incoming()) &&
         incoming().ownerId == request.auth.uid &&
@@ -251,13 +258,16 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['score', 'total', 'completed', 'lessonTitle', 'updatedAt'])
           )
         );
-      allow delete: if isValidId(progressId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow delete: if isValidId(progressId) && isVerified() && (isAdmin() || existing().ownerId == request.auth.uid);
     }
 
     // ===== /merchRequests/{requestId} =====
     match /merchRequests/{requestId} {
-      allow get: if isValidId(requestId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin()) && request.query.limit <= 100;
+      allow get: if isValidId(requestId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && existing().ownerId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid) && request.query.limit <= 100;
       allow create: if isValidId(requestId) && isVerified() &&
         isValidMerchRequest(incoming()) &&
         incoming().ownerId == request.auth.uid &&
@@ -270,7 +280,10 @@ service cloud.firestore {
         incoming().ownerId == existing().ownerId &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time;
-      allow delete: if isValidId(requestId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow delete: if isValidId(requestId) && isVerified() && (
+        isAdmin() ||
+        (existing().ownerId == request.auth.uid && existing().status == 'requested')
+      );
     }
 
     // ===== /test/connection (read-only connectivity check) =====
