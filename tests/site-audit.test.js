@@ -87,6 +87,7 @@ describe('Route Allowlisting & Path Traversal Protection', () => {
     const routes = [
       '/', '/index.html', '/start', '/projects', '/homeschool', '/privacy',
       '/thank-you', '/curriculum', '/portal', '/games', '/assignments', '/merch',
+      '/schools', '/schools.html', '/kit-specs', '/kit-specs.html',
       '/robots.txt', '/sitemap.xml', '/site.webmanifest', '/firebase-applet-config.json',
     ];
     for (const route of routes) {
@@ -176,7 +177,7 @@ describe('HTML, Asset, SEO, Accessibility & CSP Hash Integrity', () => {
       assert.match(html, /<link[^>]+rel="canonical"/i, `${file} missing canonical link`);
       assert.match(html, /<meta[^>]+property="og:title"/i, `${file} missing og:title`);
       assert.match(html, /<link[^>]+rel="manifest"/i, `${file} missing webmanifest`);
-      for (const navHref of ['curriculum.html', 'assignments.html', 'games.html', 'merch.html', 'projects.html', 'portal.html']) {
+      for (const navHref of ['schools.html', 'curriculum.html', 'assignments.html', 'games.html', 'merch.html', 'projects.html', 'portal.html']) {
         assert.ok(html.includes(`href="${navHref}"`), `${file} missing unified nav link ${navHref}`);
       }
     }
@@ -197,13 +198,21 @@ describe('HTML, Asset, SEO, Accessibility & CSP Hash Integrity', () => {
     }
   });
 
-  it('verifies merch.html has no leftover developer placeholder text and assignments.html matches question count', () => {
+  it('verifies merch.html, assignments.html, and schools.html have no leftover placeholders and keep key B2B guarantees', () => {
     const merchHtml = fs.readFileSync(path.join(ROOT, 'merch.html'), 'utf8');
     assert.ok(!merchHtml.includes('Swap in your final print-on-demand links'));
 
     const assignHtml = fs.readFileSync(path.join(ROOT, 'assignments.html'), 'utf8');
     assert.ok(assignHtml.includes('4-question check'));
     assert.ok(!assignHtml.includes('5-question check'));
+
+    const schoolsHtml = fs.readFileSync(path.join(ROOT, 'schools.html'), 'utf8');
+    assert.ok(schoolsHtml.includes('Kinetic Edu LLC'));
+    assert.ok(schoolsHtml.includes('Pre-Ship Quality Tested'));
+    assert.ok(schoolsHtml.includes('Full Post-Shipping Support'));
+    assert.ok(!schoolsHtml.includes('[TBD'));
+    assert.ok(!schoolsHtml.includes('[PLACEHOLDER'));
+    assert.ok(!schoolsHtml.includes('Connecticut'));
   });
 });
 
