@@ -21,6 +21,8 @@ export const PUBLIC_ROOT_FILES = [
   'games.html',
   'assignments.html',
   'merch.html',
+  'schools.html',
+  'kit-specs.html',
   '404.html',
   'robots.txt',
   'sitemap.xml',

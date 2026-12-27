@@ -1,0 +1,154 @@
+/* Kinetic Edu LLC — B2B Schools & Bulk Kits page + Printable Kit Specs stylesheet
+   Builds on assets/css/styles.css tokens ("lab at night" Ink Navy theme). */
+
+/* ===== Hero ===== */
+.b2b-hero{padding-block:clamp(36px,5vw,68px) clamp(44px,6vw,76px)}
+.b2b-hero__grid{display:grid;gap:var(--space-6);align-items:center}
+@media (min-width:960px){.b2b-hero__grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:var(--space-7)}}
+.b2b-hero__copy{display:flex;flex-direction:column;gap:var(--space-4)}
+.b2b-hero__ctas{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);margin-top:var(--space-1)}
+.b2b-trust-strip{
+  display:flex;flex-wrap:wrap;gap:10px 18px;
+  padding-top:var(--space-4);margin-top:var(--space-2);
+  border-top:1px solid var(--line);
+  list-style:none;padding-left:0;font-size:14.5px;color:#DCE8F8;
+}
+.b2b-trust-strip li{margin:0;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.b2b-trust-strip li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal-bright);box-shadow:0 0 10px rgba(62,224,204,.7);flex:none}
+
+.b2b-hero__visual{
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(10,26,51,.72));
+  border:1px solid rgba(62,224,204,.30);
+  border-radius:26px;padding:16px;
+  box-shadow:0 36px 70px -28px rgba(0,0,0,.75);
+  display:flex;flex-direction:column;gap:14px;
+}
+.b2b-studio-frame{
+  background:#FFFFFF;border-radius:18px;padding:16px;
+  aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+}
+.b2b-studio-frame img{width:100%;height:100%;object-fit:contain;display:block}
+.b2b-studio-frame--square{aspect-ratio:1/1}
+.b2b-studio-frame--dark{
+  background:radial-gradient(circle at 50% 35%,rgba(62,224,204,.16),rgba(10,26,51,.92));
+  border:1px solid rgba(255,255,255,.12);padding:20px;
+}
+.b2b-hero__thumbs{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+.b2b-hero__caption{font-size:13.5px;color:var(--fg-muted);line-height:1.45}
+.b2b-hero__caption strong{color:#FFFFFF}
+
+/* ===== Kit Lineup Cards ===== */
+.kit-grid{display:grid;gap:var(--space-5);grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));align-items:stretch}
+.kit-card{padding:var(--space-4);gap:var(--space-3);justify-content:space-between}
+.kit-card__top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.kit-card__media{margin-bottom:4px}
+.kit-card h3{font-size:clamp(19px,2vw,22px);line-height:1.25}
+.kit-card__bullets{display:grid;gap:8px;font-size:15.5px;color:var(--fg);padding-left:1.15em}
+.kit-card__bullets li{margin:0}
+.kit-card__footer{margin-top:auto;padding-top:var(--space-3);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.kit-card__meta{font-size:13.5px;color:var(--fg-muted)}
+.kit-card .btn--added{background:var(--success);border-color:var(--success);color:#062317}
+.kit-card--soon{border-style:dashed;border-color:rgba(255,194,61,.38)}
+.kit-gallery-note{margin-top:var(--space-5);display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center;justify-content:space-between}
+
+/* ===== Bulk Pricing Table ===== */
+.tier-grid{display:grid;gap:var(--space-5);grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:stretch}
+.tier-card{padding:var(--space-5);gap:var(--space-4);position:relative}
+.tier-card--featured{
+  border:2px solid transparent;
+  background:linear-gradient(165deg,#183660,#0E2547) padding-box,linear-gradient(135deg,var(--teal-bright),var(--yellow),var(--orange)) border-box;
+  box-shadow:0 32px 64px -28px rgba(11,122,117,.6);
+}
+.tier-card__qty{font-family:var(--font-head);font-size:clamp(26px,3vw,34px);line-height:1.1;color:#FFFFFF}
+.tier-card__price{font-size:16px;font-weight:600;color:var(--teal-bright)}
+.tier-card__list{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:15.5px;flex:1}
+.tier-card__list li{margin:0;display:flex;gap:10px;align-items:flex-start}
+.tier-card__list li::before{content:"✓";color:var(--teal-bright);font-weight:700;flex:none}
+.po-banner{
+  margin-top:var(--space-6);padding:var(--space-5);border-radius:var(--radius-card);
+  background:rgba(62,224,204,.10);border:1px solid rgba(62,224,204,.34);
+  display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center;justify-content:space-between;
+}
+.po-banner p{max-width:68ch;font-size:16px}
+
+/* ===== Comparison Table (desktop scroll-safe) ===== */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-card);border:1px solid var(--line);background:rgba(6,16,36,.42)}
+.spec-table{width:100%;border-collapse:collapse;font-size:15.5px;min-width:600px}
+.spec-table th,.spec-table td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.spec-table thead th{background:rgba(255,255,255,.07);color:#FFFFFF;font-weight:600}
+.spec-table tbody tr:last-child td,.spec-table tbody tr:last-child th{border-bottom:0}
+.spec-table tbody th{color:#FFFFFF;font-weight:600;width:28%}
+.badge-yes{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(74,222,158,.16);color:#86EFAC;border:1px solid rgba(74,222,158,.38)}
+.badge-gated{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,194,61,.16);color:#FDE68A;border:1px solid rgba(255,194,61,.38)}
+
+/* ===== Why Kinetic Edu + Standards/Privacy Pillars ===== */
+.pillar-grid{display:grid;gap:var(--space-5);grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.pillar-icon{
+  width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(62,224,204,.14);border:1px solid rgba(62,224,204,.35);color:var(--teal-bright);
+}
+.trust-split{display:grid;gap:var(--space-5);margin-top:var(--space-6)}
+@media (min-width:900px){.trust-split{grid-template-columns:1fr 1fr}}
+
+/* ===== Quote Form Layout ===== */
+.quote-layout{display:grid;gap:var(--space-6);align-items:start}
+@media (min-width:960px){.quote-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr)}}
+.quote-panel{
+  background:rgba(6,16,36,.48);border:1px solid rgba(62,224,204,.26);
+  border-radius:24px;padding:clamp(22px,3vw,34px);
+  box-shadow:0 24px 50px -26px rgba(0,0,0,.7);
+}
+.form-row-2{display:grid;gap:var(--space-4)}
+@media (min-width:640px){.form-row-2{grid-template-columns:1fr 1fr}}
+.kit-choices{display:grid;gap:10px}
+@media (min-width:640px){.kit-choices{grid-template-columns:1fr 1fr}}
+.quote-result{
+  margin-top:var(--space-4);padding:var(--space-4);border-radius:16px;
+  background:rgba(74,222,158,.12);border:1px solid rgba(74,222,158,.4);
+  display:grid;gap:var(--space-3);
+}
+.quote-result__pre{
+  margin:0;padding:12px 14px;border-radius:12px;
+  background:rgba(6,16,36,.7);border:1px solid var(--line);
+  color:#EEF5FF;font-family:var(--font-mono);font-size:13.5px;
+  white-space:pre-wrap;word-break:break-word;
+}
+.quote-sidebar{display:grid;gap:var(--space-4)}
+
+/* ===== Admin Resource Strip ===== */
+.resource-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.resource-card{padding:var(--space-4);gap:var(--space-2)}
+.resource-card h3{font-size:18px}
+
+/* ===== Printable Kit Specs Page (kit-specs.html) ===== */
+.specs-toolbar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;justify-content:space-between;margin-bottom:var(--space-5)}
+.specs-sheet{
+  background:rgba(6,16,36,.44);border:1px solid rgba(62,224,204,.28);
+  border-radius:24px;padding:clamp(22px,3.5vw,40px);
+  display:grid;gap:var(--space-6);
+}
+.specs-header{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:flex-start;justify-content:space-between;padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.specs-grid-2{display:grid;gap:var(--space-5)}
+@media (min-width:860px){.specs-grid-2{grid-template-columns:1fr 1fr}}
+.specs-block{display:grid;gap:var(--space-3);align-content:start}
+.specs-block h2{font-size:clamp(20px,2.2vw,24px)}
+.specs-block ul{font-size:15.5px;display:grid;gap:8px}
+.specs-block li{margin:0}
+
+@media print{
+  html,body{background:#FFFFFF!important;color:#111827!important;font-size:11pt;line-height:1.45}
+  body::before,.site-header,.utility-bar,.mobile-bar,.site-footer,.specs-toolbar,.no-print{display:none!important}
+  .section,.specs-sheet,.card,.table-wrap{
+    background:#FFFFFF!important;color:#111827!important;
+    border:1px solid #CBD5E1!important;box-shadow:none!important;
+    margin:0!important;padding:14pt!important;border-radius:6pt!important;
+  }
+  .container{max-width:none!important;padding:0!important}
+  h1,h2,h3,h4,.spec-table th,.spec-table td{color:#0F172A!important}
+  .muted,.eyebrow,.b2b-hero__caption{color:#475569!important}
+  .spec-table{min-width:0!important;font-size:10pt}
+  .spec-table th,.spec-table td{border-color:#CBD5E1!important;padding:6pt 8pt!important}
+  .badge-yes,.badge-gated,.chip{background:#F1F5F9!important;color:#0F172A!important;border:1px solid #94A3B8!important}
+  a{color:#0F172A!important;text-decoration:none!important}
+}
