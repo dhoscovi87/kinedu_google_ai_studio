@@ -1,46 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- PLACEHOLDER: kineticedu.example is a placeholder domain. Replace it with the real domain before launch.
+<!-- Production sitemap for https://kineticedustem.com.
      Keep these URLs identical to each page's canonical link. Update lastmod when a page changes.
      thank-you.html and 404.html are left out on purpose (noindex). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://kineticedu.example/index.html</loc>
+    <loc>https://kineticedustem.com/index.html</loc>
     <lastmod>2026-10-04</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/start.html</loc>
+    <loc>https://kineticedustem.com/start.html</loc>
     <lastmod>2026-10-04</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/projects.html</loc>
+    <loc>https://kineticedustem.com/projects.html</loc>
     <lastmod>2026-10-05</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/homeschool.html</loc>
+    <loc>https://kineticedustem.com/homeschool.html</loc>
     <lastmod>2026-10-04</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/curriculum.html</loc>
+    <loc>https://kineticedustem.com/curriculum.html</loc>
     <lastmod>2026-12-23</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/assignments.html</loc>
+    <loc>https://kineticedustem.com/assignments.html</loc>
     <lastmod>2026-12-23</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/merch.html</loc>
+    <loc>https://kineticedustem.com/merch.html</loc>
     <lastmod>2026-12-23</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/schools.html</loc>
+    <loc>https://kineticedustem.com/schools.html</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/kit-specs.html</loc>
+    <loc>https://kineticedustem.com/kit-specs.html</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
   <url>
-    <loc>https://kineticedu.example/privacy.html</loc>
+    <loc>https://kineticedustem.com/privacy.html</loc>
     <lastmod>2026-10-04</lastmod>
   </url>
 </urlset>

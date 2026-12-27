@@ -3,5 +3,5 @@
 User-agent: *
 Allow: /
 
-# PLACEHOLDER: kineticedu.example is a placeholder domain. Replace it with the real domain before launch.
-Sitemap: https://kineticedu.example/sitemap.xml
+# Production robots.txt for https://kineticedustem.com
+Sitemap: https://kineticedustem.com/sitemap.xml
