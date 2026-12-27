@@ -263,19 +263,24 @@
   }
 
   /* ===== Forms ===== */
+  function isSafeHttpsUrl(u) {
+    return typeof u === 'string' && /^https:\/\/[^\s]+$/i.test(u.trim());
+  }
   var MODE = CONFIG.FORM_MODE;
-  var hasGoogle = !!CONFIG.GOOGLE_FORM_URL;
+  var safeGoogleUrl = isSafeHttpsUrl(CONFIG.GOOGLE_FORM_URL) ? CONFIG.GOOGLE_FORM_URL.trim() : '';
+  var safeFormspreeUrl = isSafeHttpsUrl(CONFIG.FORMSPREE_ENDPOINT) ? CONFIG.FORMSPREE_ENDPOINT.trim() : '';
+  var hasGoogle = !!safeGoogleUrl;
   $all('[data-form-block="google"]').forEach(function (b) {
     b.hidden = !(MODE === 'google' && hasGoogle);
-    $all('a[data-google-link]', b).forEach(function (a) { a.setAttribute('href', CONFIG.GOOGLE_FORM_URL || '#'); });
+    $all('a[data-google-link]', b).forEach(function (a) { a.setAttribute('href', safeGoogleUrl || '#'); });
   });
   $all('[data-form-block="native"]').forEach(function (b) { b.hidden = (MODE === 'google' && hasGoogle); });
   $all('[data-form-block="notconnected"]').forEach(function (b) {
-    b.hidden = !((MODE === 'google' && !hasGoogle) || (MODE === 'formspree' && !CONFIG.FORMSPREE_ENDPOINT) || MODE === 'portal');
+    b.hidden = !((MODE === 'google' && !hasGoogle) || (MODE === 'formspree' && !safeFormspreeUrl) || MODE === 'portal');
   });
   $all('[data-google-frame]').forEach(function (fr) {
     if (MODE === 'google' && hasGoogle && window.innerWidth >= 1024 && !fr.getAttribute('src')) {
-      fr.setAttribute('src', CONFIG.GOOGLE_FORM_URL + (CONFIG.GOOGLE_FORM_URL.indexOf('?') > -1 ? '&' : '?') + 'embedded=true');
+      fr.setAttribute('src', safeGoogleUrl + (safeGoogleUrl.indexOf('?') > -1 ? '&' : '?') + 'embedded=true');
       fr.hidden = false;
     }
   });
@@ -403,9 +408,9 @@
       if (submit) { submit.disabled = true; }
       status(form, 'Sending…', '');
 
-      if (MODE === 'formspree' && CONFIG.FORMSPREE_ENDPOINT) {
+      if (MODE === 'formspree' && safeFormspreeUrl) {
         var fd = new FormData(form);
-        fetch(CONFIG.FORMSPREE_ENDPOINT, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+        fetch(safeFormspreeUrl, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
           .then(function (r) {
             if (r.ok) { track('form_submitted', { form: type }); window.location.href = next; }
             else { throw new Error('bad status'); }

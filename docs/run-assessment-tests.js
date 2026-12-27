@@ -3,8 +3,17 @@
      node docs/run-assessment-tests.js           prints the results table
      node docs/run-assessment-tests.js --write   rewrites docs/assessment-test-cases.md
    Edit CONFIG in assessment.js, run this, and read the new expected values before you publish. */
-var fs = require('fs'), path = require('path');
-var A = require(path.join(__dirname, '..', 'assets', 'js', 'assessment.js'));
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const assessmentPath = path.join(__dirname, '..', 'assets', 'js', 'assessment.js');
+const sandbox = { module: { exports: {} }, exports: {}, console };
+vm.runInNewContext(fs.readFileSync(assessmentPath, 'utf8'), sandbox, { filename: assessmentPath });
+var A = sandbox.module.exports;
 var C = A.CONFIG;
 
 function kid(o) { return Object.assign({ k1: [null, null, null], k2: null, k3: [null, null], k4: null, k5: null, k6: { done: false, tries: 0, readAloud: false }, k7: [], k8: [], k9: '' }, o); }

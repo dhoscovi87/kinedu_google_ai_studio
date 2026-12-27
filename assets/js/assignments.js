@@ -143,7 +143,14 @@ const LESSONS = {
   }
 };
 
-let activeLessonKey = new URLSearchParams(window.location.search).get('lesson') === 'sense-parts' ? 'line-car' : 'obstacle-bot';
+const LESSON_PARAM_MAP = {
+  'build-parts': 'obstacle-bot',
+  'obstacle-bot': 'obstacle-bot',
+  'sense-parts': 'line-car',
+  'line-car': 'line-car',
+};
+const initialLessonParam = new URLSearchParams(window.location.search).get('lesson') || '';
+let activeLessonKey = LESSON_PARAM_MAP[initialLessonParam] || 'obstacle-bot';
 let selectedCompIdx = 0;
 let answers = {};
 let fb = null;
@@ -248,7 +255,7 @@ $('quiz-form')?.addEventListener('submit', async (e) => {
   resEl.className = passed ? 'status-ok' : 'status-muted';
   resEl.textContent = `You scored ${score}/${total}! ${passed ? 'Awesome work — component check complete!' : 'Review the highlighted parts and try again.'}`;
 
-  if (fb && currentUser) {
+  if (fb && currentUser && currentUser.emailVerified) {
     const progressId = `${currentUser.uid}_${lesson.id}`;
     const ref = doc(fb.db, 'assignments', progressId);
     try {
@@ -275,7 +282,12 @@ $('quiz-form')?.addEventListener('submit', async (e) => {
       }
       resEl.textContent += ' Saved to your Member Portal ✓';
     } catch (err) {
-      handleFirestoreError(fb.auth, err, OperationType.WRITE, `assignments/${progressId}`);
+      resEl.textContent += ' (Could not sync to Member Portal right now.)';
+      try {
+        handleFirestoreError(fb.auth, err, OperationType.WRITE, `assignments/${progressId}`);
+      } catch {
+        // Logged by handleFirestoreError; keep UI state intact without unhandled rejection
+      }
     }
   }
 });
@@ -286,8 +298,14 @@ initKineticFirebase().then((instance) => {
   fb = instance;
   waitForAuth((user) => {
     currentUser = user;
-    $('assign-auth-note').textContent = user
-      ? `Signed in (${user.email}) — quiz results save automatically.`
-      : 'Tip: sign in at Member Portal to save quiz scores.';
+    const note = $('assign-auth-note');
+    if (!note) return;
+    if (user && user.emailVerified) {
+      note.textContent = `Signed in (${user.email}) — quiz results save automatically.`;
+    } else if (user && !user.emailVerified) {
+      note.textContent = 'Signed in — verify your email in the Member Portal to save quiz scores.';
+    } else {
+      note.textContent = 'Tip: sign in at Member Portal (Google or any email) to save quiz scores.';
+    }
   });
 }).catch(() => {});

@@ -3,10 +3,10 @@
 ## Data Invariants
 1. **Default Deny**: No collection is accessible unless explicitly matched and permitted.
 2. **PII Isolation**: `families`, `bookings`, and `merchRequests` contain parent email addresses and child nicknames. `get` and `list` are strictly restricted to the document's `ownerId == request.auth.uid` or verified admin.
-3. **Verified Identity**: All writes require `request.auth != null && request.auth.token.email_verified == true`.
+3. **Verified Identity & Email Ownership**: All writes and deletes require `request.auth != null && request.auth.token.email_verified == true`. Creating `families`, `bookings`, or `merchRequests` requires `incoming().email == request.auth.token.email` to prevent email spoofing.
 4. **No Self-Assigned Admin**: Users can never write to `/admins/{uid}` or inject `role`/`isAdmin` shadow fields into `/families/{uid}`. Admin privileges derive strictly from `exists(/databases/$(database)/documents/admins/$(request.auth.uid))` or verified email match (`dhoscovi@gmail.com` / `dhosco+kineticedu@mail.grokbot.com` with `email_verified == true`).
 5. **Atomic Seat Counting**: Creating a booking at `/bookings/{bookingId}` requires `exists(/sessions/{sessionId})`, deterministic ID `sessionId + '_' + uid`, `status == 'confirmed'`, and `getAfter(/sessions/{sessionId}).data.bookedCount == get(/sessions/{sessionId}).data.bookedCount + 1` (and `bookedCount <= capacity`). Non-admins can only increment `bookedCount` by +1 when creating a booking or decrement by -1 when cancelling their own booking.
-6. **Immutable Ownership & Timestamps**: `ownerId` and `createdAt` cannot change after creation; `createdAt == request.time` on create, `updatedAt == request.time` on update.
+6. **Immutable Ownership, Timestamps & Bounded Queries**: `ownerId` and `createdAt` cannot change after creation; `createdAt == request.time` on create, `updatedAt == request.time` on update. All collection `list` rules enforce `request.query.limit <= 100` to prevent unbounded collection scrapes.
 
 ## Dirty Dozen Adversarial Payloads
 1. **Self-Admin Shadow Field**: Create `/families/{uid}` with extra field `isAdmin: true` → DENIED (`hasOnly` check).
