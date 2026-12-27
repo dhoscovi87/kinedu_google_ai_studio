@@ -250,6 +250,46 @@ describe('Client-Side & Firestore Security Regressions', () => {
     assert.ok(listLimits.length >= 6, 'Expected bounded query limits on all list rules');
   });
 
+  it('grants admin only through /admins markers, never through hard-coded emails', () => {
+    const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+    const fbSrc = fs.readFileSync(path.join(ROOT, 'assets/js/kinetic-firebase.js'), 'utf8');
+    const isAdminFn = (rules.match(/function isAdmin\(\) \{[\s\S]*?\n    \}/) || [''])[0];
+    assert.ok(isAdminFn.includes('/admins/'), 'isAdmin() should check the /admins marker');
+    assert.ok(!/token\.email\s*==\s*'/.test(rules), 'rules must not compare the token email to a fixed address');
+    assert.ok(!fbSrc.includes('ADMIN_EMAILS'), 'browser code must not list admin emails');
+    assert.ok(!fbSrc.includes('isAdminUser'), 'browser code must not decide admin by email');
+  });
+
+  it('requires parent consent before any family data is saved', () => {
+    const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+    assert.match(rules, /incoming\(\)\.consentAt == request\.time/);
+    const hasConsentUses = rules.match(/hasConsent\(\) &&/g) || [];
+    assert.ok(hasConsentUses.length >= 3, 'bookings, assignments and merchRequests should require consent');
+
+    const portalHtml = fs.readFileSync(path.join(ROOT, 'portal.html'), 'utf8');
+    assert.ok(portalHtml.includes('id="portal-consent"'));
+    assert.ok(portalHtml.includes('id="c_is_parent"'));
+    assert.ok(portalHtml.includes('id="c_agree"'));
+
+    const portalJs = fs.readFileSync(path.join(ROOT, 'assets/js/portal.js'), 'utf8');
+    assert.ok(!portalJs.includes('ensureProfile'), 'the portal must not create a profile on sign-in');
+    assert.match(portalJs, /c_is_parent'\)\?\.checked/);
+    assert.match(portalJs, /consentVersion: CONSENT_VERSION/);
+
+    const gamesJs = fs.readFileSync(path.join(ROOT, 'assets/js/games.js'), 'utf8');
+    assert.match(gamesJs, /typeof data\.consentVersion !== 'string'/);
+  });
+
+  it('keeps reservations paused in both the rules and the portal', () => {
+    const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+    assert.match(rules, /function bookingOpen\(\) \{\s*return false;\s*\}/);
+    assert.match(rules, /bookingOpen\(\) && hasConsent\(\)/);
+    const fbSrc = fs.readFileSync(path.join(ROOT, 'assets/js/kinetic-firebase.js'), 'utf8');
+    assert.match(fbSrc, /export const BOOKING_OPEN = false;/);
+    const portalJs = fs.readFileSync(path.join(ROOT, 'assets/js/portal.js'), 'utf8');
+    assert.match(portalJs, /if \(!BOOKING_OPEN \|\| !currentUser/);
+  });
+
   it('passes ESLint Firebase security rules validation', () => {
     const out = execFileSync('npx', ['eslint', 'firestore.rules'], { cwd: ROOT, encoding: 'utf8' });
     assert.ok(typeof out === 'string');

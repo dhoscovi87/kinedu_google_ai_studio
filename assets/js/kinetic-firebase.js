@@ -33,10 +33,15 @@ import {
   writeBatch,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
-export const ADMIN_EMAILS = [
-  'dhoscovi@gmail.com',
-  'dhosco+kineticedu@mail.grokbot.com',
-];
+// Admin access comes only from a document at /admins/{uid} in Firestore (see README, "Add the first admin").
+// No email address is listed in browser code.
+
+// Version of the parent consent wording in portal.html. Change it when that wording changes.
+export const CONSENT_VERSION = '2026-12-27';
+
+// Reservations stay paused until the launch gate checklist in README.md is done.
+// To open them, set this to true AND change bookingOpen() in firestore.rules to return true.
+export const BOOKING_OPEN = false;
 
 export const OperationType = Object.freeze({
   CREATE: 'create',
@@ -96,14 +101,8 @@ export function handleFirestoreError(auth, error, operationType, path) {
   throw new Error(errCode ? `Firestore ${operationType} failed (${errCode})` : `Firestore ${operationType} failed`);
 }
 
-export function isAdminUser(user) {
-  if (!user || !user.emailVerified || !user.email) return false;
-  return ADMIN_EMAILS.includes(user.email.toLowerCase());
-}
-
 export async function checkIsAdmin(db, user) {
   if (!user || !user.emailVerified) return false;
-  if (isAdminUser(user)) return true;
   try {
     const snap = await getDoc(doc(db, 'admins', user.uid));
     return snap.exists();

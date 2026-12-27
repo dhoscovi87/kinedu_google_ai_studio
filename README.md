@@ -135,6 +135,13 @@ Until a form tool is connected, the page shows a yellow "connect a form tool" no
 7. **Pilot pricing** ($75 per child, 3 hours, Sat Nov 7, 2026, 9:30 am to 12:30 pm) is your decision from our planning chat, not the spec. Standing Saturday Lab prices are still placeholders.
 8. **Dark, 3D look and self-hosted fonts** (Unbounded and Lexend) replace the lighter v1 look and the Google-hosted Space Grotesk. This was your request after the first version; the spec's colors and brand stay.
 
+## Member portal: admin, consent and booking
+
+- **Add the first admin.** Admin rights come only from a document at `admins/{uid}` in Firestore; no email address is listed in the rules or the site code. Sign in to the portal once and finish the consent step. Then in the Firebase console open Authentication > Users and copy your User UID. In Firestore Database, create collection `admins`, document ID = that UID, with fields `email` (string, your email) and `createdAt` (timestamp, now). Reload the portal and the Admin Console tab appears. Later admins can be added the same way.
+- **Parent consent.** Nothing about a family is saved until a parent ticks both consent boxes in the portal (parent or guardian and 18+, and agreement to what is stored). The rules refuse family profiles without consent, and refuse bookings, assignments and merch requests from accounts without a consented profile. If you change the consent wording in `portal.html`, change `CONSENT_VERSION` in `assets/js/kinetic-firebase.js`.
+- **Booking is paused.** Upcoming sessions show "Reservations open soon". To open reservations after the gate checklist below is done, set `BOOKING_OPEN = true` in `assets/js/kinetic-firebase.js` and change `bookingOpen()` in `firestore.rules` to return `true`, then deploy the rules.
+- **Email sign-in.** Turn on Email/Password under Firebase Authentication > Sign-in method, or the email form shows a not-enabled message.
+
 ## Gate checklist: before anyone can reserve or pay
 
 Do not publish the reservation form or take any payment until all of these are true:

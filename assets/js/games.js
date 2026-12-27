@@ -191,7 +191,14 @@ initKineticFirebase().then((fb) => {
     try {
       const snap = await getDoc(doc(fb.db, 'families', user.uid));
       const data = snap.exists() ? snap.data() : null;
-      if (data && data.memberStatus === 'paused') {
+      if (!data || typeof data.consentVersion !== 'string') {
+        elLocked.hidden = false;
+        elUnlocked.hidden = true;
+        elLockMsg.className = 'status-err';
+        elLockMsg.innerHTML = 'A parent or guardian needs to finish the family profile in the <a href="portal.html" style="color:#8CF0E3">Member Portal</a> before games unlock.';
+        return;
+      }
+      if (data.memberStatus === 'paused') {
         elLocked.hidden = false;
         elUnlocked.hidden = true;
         elLockMsg.className = 'status-err';

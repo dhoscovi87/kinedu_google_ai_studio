@@ -3,6 +3,8 @@ import {
   handleFirestoreError,
   OperationType,
   checkIsAdmin,
+  CONSENT_VERSION,
+  BOOKING_OPEN,
   signInWithGoogle,
   signUpWithEmail,
   signInWithEmail,
@@ -41,6 +43,7 @@ function esc(val) {
 const elLoading = $('portal-loading');
 const elOut = $('portal-logged-out');
 const elVerify = $('portal-verify-email');
+const elConsent = $('portal-consent');
 const elApp = $('portal-app');
 const elAuthErr = $('auth-error');
 const elAuthInfo = $('auth-info');
@@ -240,38 +243,105 @@ $('btn-signout')?.addEventListener('click', async () => {
   await logOut();
 });
 
-async function ensureProfile(user) {
-  const path = `families/${user.uid}`;
-  try {
-    const snap = await getDoc(doc(fb.db, 'families', user.uid));
-    if (snap.exists()) return snap.data();
-    const rawName = sanitizeText(user.displayName || 'Parent', 80);
-    const safeName = rawName.length >= 2 ? rawName : 'Parent';
-    const initial = {
+// Reads the family profile. It never creates one: a profile is saved only after the
+// parent completes the consent step (see saveConsent below).
+async function loadProfile(user) {
+  const snap = await getDoc(doc(fb.db, 'families', user.uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+function hasConsent(profile) {
+  return Boolean(profile && typeof profile.consentVersion === 'string' && profile.consentAt);
+}
+
+function showConsentGate(user, profile) {
+  elOut.hidden = true;
+  if (elVerify) elVerify.hidden = true;
+  elApp.hidden = true;
+  elTabAdmin.hidden = true;
+  const nameIn = $('c_parent_name');
+  const nickIn = $('c_child_nick');
+  const trackIn = $('c_age_track');
+  if (nameIn && !nameIn.value) nameIn.value = sanitizeText(profile?.parentName || user.displayName || '', 80);
+  if (nickIn && !nickIn.value && profile?.childNickname) nickIn.value = profile.childNickname;
+  if (trackIn && profile?.ageTrack) trackIn.value = profile.ageTrack;
+  const st = $('consent-status');
+  if (st) { st.className = 'status-muted'; st.textContent = ''; }
+  if (elConsent) elConsent.hidden = false;
+}
+
+async function saveConsent(user, existingProfile) {
+  const parentName = sanitizeText($('c_parent_name')?.value, 80);
+  const childNickname = sanitizeText($('c_child_nick')?.value, 30);
+  const ageTrack = $('c_age_track')?.value || '8-12';
+  const ref = doc(fb.db, 'families', user.uid);
+  if (existingProfile) {
+    await updateDoc(ref, {
+      parentName,
+      childNickname,
+      ageTrack,
+      consentVersion: CONSENT_VERSION,
+      consentAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } else {
+    await setDoc(ref, {
       ownerId: user.uid,
-      parentName: safeName,
-      email: sanitizeText(user.email, 160),
-      childNickname: 'Explorer',
-      ageTrack: '8-12',
+      parentName,
+      email: user.email,
+      childNickname,
+      ageTrack,
       memberStatus: 'active',
+      consentVersion: CONSENT_VERSION,
+      consentAt: serverTimestamp(),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    };
-    await setDoc(doc(fb.db, 'families', user.uid), initial);
-    const created = await getDoc(doc(fb.db, 'families', user.uid));
-    return created.exists() ? created.data() : initial;
-  } catch (err) {
-    console.error('ensureProfile failed:', err);
-    return {
-      ownerId: user.uid,
-      parentName: sanitizeText(user.displayName || 'Parent', 80).length >= 2 ? sanitizeText(user.displayName, 80) : 'Parent',
-      email: sanitizeText(user.email, 160),
-      childNickname: 'Explorer',
-      ageTrack: '8-12',
-      memberStatus: 'active',
-    };
+    });
   }
+  const snap = await getDoc(ref);
+  return snap.exists() ? snap.data() : null;
 }
+
+$('consent-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const st = $('consent-status');
+  const btn = $('btn-consent-submit');
+  const parentName = sanitizeText($('c_parent_name')?.value, 80);
+  const childNickname = sanitizeText($('c_child_nick')?.value, 30);
+  if (parentName.length < 2 || childNickname.length < 1) {
+    st.className = 'status-err';
+    st.textContent = 'Please enter your name (2 or more letters) and your child\'s first name or nickname.';
+    return;
+  }
+  if (!$('c_is_parent')?.checked || !$('c_agree')?.checked) {
+    st.className = 'status-err';
+    st.textContent = 'Please tick both boxes to continue. Nothing has been saved.';
+    return;
+  }
+  if (!currentUser) return;
+  if (btn) btn.disabled = true;
+  st.className = 'status-muted';
+  st.textContent = 'Saving your family profile…';
+  try {
+    currentProfile = await saveConsent(currentUser, currentProfile);
+    if (elConsent) elConsent.hidden = true;
+    await openPortalApp();
+  } catch (err) {
+    st.className = 'status-err';
+    st.textContent = 'Could not save your profile. Please try again.';
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.WRITE, `families/${currentUser.uid}`);
+    } catch {
+      // Logged safely
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+});
+
+$('btn-consent-signout')?.addEventListener('click', async () => {
+  await logOut();
+});
 
 function renderProfileForm(profile) {
   if (!profile) return;
@@ -309,6 +379,8 @@ function renderSlots() {
         actionHtml = `<span class="status-muted">Cancelled (email us to rebook)</span>`;
       } else if (isFull || s.status === 'closed') {
         actionHtml = `<span class="status-err">${s.status === 'closed' ? 'Closed' : 'Full'}</span>`;
+      } else if (!BOOKING_OPEN) {
+        actionHtml = `<span class="status-muted">Reservations open soon</span>`;
       } else {
         actionHtml = `<button type="button" class="btn btn--primary" data-book-slot="${esc(s.id)}">Reserve spot</button>`;
       }
@@ -341,7 +413,7 @@ function renderSlots() {
 }
 
 async function bookSlot(sessionId, btn) {
-  if (!currentUser || !currentProfile) return;
+  if (!BOOKING_OPEN || !currentUser || !hasConsent(currentProfile)) return;
   btn.disabled = true;
   elSlotFeedback.className = 'status-muted';
   elSlotFeedback.textContent = 'Reserving your spot…';
@@ -752,11 +824,31 @@ async function enterVerifiedPortal(user) {
   currentUser = user;
   elOut.hidden = true;
   if (elVerify) elVerify.hidden = true;
-  elApp.hidden = false;
-  currentAdmin = await checkIsAdmin(fb.db, user);
-  elTabAdmin.hidden = !currentAdmin;
   try {
-    currentProfile = await ensureProfile(user);
+    currentProfile = await loadProfile(user);
+  } catch (err) {
+    console.error('Profile load error:', err);
+    elLoading.hidden = false;
+    elLoading.innerHTML = '<p class="status-err">Unable to load your family profile right now. Please refresh and try again.</p>';
+    return;
+  }
+  if (!hasConsent(currentProfile)) {
+    showConsentGate(user, currentProfile);
+    return;
+  }
+  await openPortalApp();
+}
+
+async function openPortalApp() {
+  if (elConsent) elConsent.hidden = true;
+  elApp.hidden = false;
+  currentAdmin = await checkIsAdmin(fb.db, currentUser);
+  elTabAdmin.hidden = !currentAdmin;
+  if (!BOOKING_OPEN && elSlotFeedback) {
+    elSlotFeedback.className = 'small muted';
+    elSlotFeedback.textContent = 'Upcoming lab sessions. Reservations open once our safety checklist is complete.';
+  }
+  try {
     renderProfileForm(currentProfile);
     await loadAllMemberData();
   } catch (err) {
@@ -776,11 +868,15 @@ initKineticFirebase().then((instance) => {
     if (!user) {
       elOut.hidden = false;
       if (elVerify) elVerify.hidden = true;
+      if (elConsent) elConsent.hidden = true;
+      currentUser = null;
+      currentProfile = null;
       elApp.hidden = true;
       elTabAdmin.hidden = true;
       return;
     }
     if (!user.emailVerified) {
+      if (elConsent) elConsent.hidden = true;
       elOut.hidden = true;
       elApp.hidden = true;
       elTabAdmin.hidden = true;
