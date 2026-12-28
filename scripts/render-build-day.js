@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AGREEMENT_EVENT, AGREEMENT_ITEMS, AGREEMENT_CLOSING } from '../shared/build-day-agreement.js';
+import { AGREEMENT_TITLE, AGREEMENT_INTRO, AGREEMENT_EVENT, AGREEMENT_ITEMS, AGREEMENT_CLOSING } from '../shared/build-day-agreement.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const file = path.join(root, 'build-day.html');
@@ -14,6 +14,8 @@ export function renderAgreement() {
     `<li${it.suggested ? ' data-suggested' : ''}><strong>${esc(it.title)}</strong> ${esc(it.body)}</li>`).join('\n');
   return [
     '<!-- agreement:start (generated from shared/build-day-agreement.js; do not edit by hand) -->',
+    `<h2>2. ${esc(AGREEMENT_TITLE)}</h2>`,
+    `<p>${esc(AGREEMENT_INTRO)}</p>`,
     `<p><strong>Event:</strong> ${esc(AGREEMENT_EVENT)}</p>`,
     '<ol class="bd__agreement" id="bd-agreement">',
     items,
