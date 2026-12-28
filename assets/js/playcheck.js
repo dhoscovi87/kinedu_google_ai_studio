@@ -199,7 +199,7 @@
     bigWowCount: 0
   };
 
-  var CONTACT_EMAIL = 'dhosco+kineticedu@mail.grokbot.com';
+  var CONTACT_EMAIL = 'hello@kineticedustem.com';
 
   function resetScores() {
     state.scores = { motion: 0, code: 0, sense: 0, ai: 0, create: 0 };

@@ -287,7 +287,7 @@ function renderSlots() {
   if (!sessionsCache.length) {
     elSlotList.innerHTML = currentAdmin
       ? `<div class="card"><div class="cluster" style="justify-content:space-between;align-items:center"><div><h3 style="font-size:20px;margin-bottom:4px">No lab time slots published yet</h3><p class="small muted">Add your 3 starter Saturday cohorts with one click, or create custom slots in the Admin Console.</p></div><button type="button" class="btn btn--primary" id="btn-seed-slots-inline">Seed 3 Sample Slots</button></div></div>`
-      : `<div class="card"><h3 style="font-size:20px;margin-bottom:4px">No upcoming lab time slots yet</h3><p class="small muted">New Saturday sessions are being scheduled. Email <a href="mailto:dhosco+kineticedu@mail.grokbot.com">dhosco+kineticedu@mail.grokbot.com</a> or check back soon.</p></div>`;
+      : `<div class="card"><h3 style="font-size:20px;margin-bottom:4px">No upcoming lab time slots yet</h3><p class="small muted">New Saturday sessions are being scheduled. Email <a href="mailto:hello@kineticedustem.com">hello@kineticedustem.com</a> or check back soon.</p></div>`;
     $('btn-seed-slots-inline')?.addEventListener('click', () => seedStarterSlots(elSlotFeedback));
     return;
   }

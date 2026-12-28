@@ -27,7 +27,7 @@
     if (window.KINETIC_CONFIG && window.KINETIC_CONFIG.CONTACT_EMAIL) {
       return window.KINETIC_CONFIG.CONTACT_EMAIL;
     }
-    return 'dhosco+kineticedu@mail.grokbot.com';
+    return 'hello@kineticedustem.com';
   }
 
   /* ===== Printable spec sheet button (kit-specs.html) ===== */

@@ -7,7 +7,7 @@
   var CONFIG = {
     BRAND_NAME: 'Kinetic Edu',
     TAGLINE: 'Mobile STEM & robotics learning lab, built around your child',
-    CONTACT_EMAIL: 'dhosco+kineticedu@mail.grokbot.com',
+    CONTACT_EMAIL: 'hello@kineticedustem.com',
     SERVICE_AREA: 'Tracy, Mountain House & nearby, CA',
     PHONE_SMS: '',                            // PLACEHOLDER: e.g. '+12095550123'. Leave empty to link "Text us" to the contact section.
     FORM_MODE: 'google',                      // 'google' | 'formspree' | 'netlify' | 'portal'

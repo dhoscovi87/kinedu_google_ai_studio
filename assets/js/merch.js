@@ -106,7 +106,7 @@ async function handleRequest(itemId, btn) {
         }
       } catch {
         msgEl.className = 'status-err';
-        msgEl.textContent = 'Sign in via Member Portal (any email) or email dhosco+kineticedu@mail.grokbot.com.';
+        msgEl.textContent = 'Sign in via Member Portal (any email) or email hello@kineticedustem.com.';
       }
     });
     return;

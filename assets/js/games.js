@@ -195,7 +195,7 @@ initKineticFirebase().then((fb) => {
         elLocked.hidden = false;
         elUnlocked.hidden = true;
         elLockMsg.className = 'status-err';
-        elLockMsg.textContent = 'Your member access is currently paused. Email dhosco+kineticedu@mail.grokbot.com to reactivate.';
+        elLockMsg.textContent = 'Your member access is currently paused. Email hello@kineticedustem.com to reactivate.';
         return;
       }
       elLocked.hidden = true;
