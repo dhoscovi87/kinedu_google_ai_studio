@@ -86,7 +86,7 @@
       b.setAttribute('aria-label', it.title);
       ['', ' ring__face--back'].forEach(function (mod) {
         var f = doc.createElement('span'); f.className = 'ring__face' + mod;
-        var img = doc.createElement('img'); img.src = it.thumb; img.alt = ''; img.decoding = 'async'; img.draggable = false;
+        var img = doc.createElement('img'); img.src = it.thumb; img.alt = it.alt || it.title || 'Kinetic Edu student STEM project'; img.decoding = 'async'; img.draggable = false;
         f.appendChild(img); b.appendChild(f);
       });
       ring.appendChild(b);

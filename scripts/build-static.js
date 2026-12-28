@@ -23,12 +23,15 @@ export const PUBLIC_ROOT_FILES = [
   'merch.html',
   'schools.html',
   'kit-specs.html',
+  'sample-lesson.html',
+  'terms.html',
   '404.html',
   'robots.txt',
   'sitemap.xml',
   'site.webmanifest',
   'firebase-applet-config.json',
   '_headers',
+  '_redirects',
 ];
 
 export function buildStaticSite(outDir = path.join(ROOT, 'dist')) {

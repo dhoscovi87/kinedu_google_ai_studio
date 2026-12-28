@@ -266,39 +266,48 @@
       '?subject=' + encodeURIComponent('Bulk STEM Kit Quote Request — ' + payload.organization) +
       '&body=' + encodeURIComponent(summaryText);
 
-    var endpoint = isSafeHttpsUrl(B2B_CONFIG.QUOTE_ENDPOINT) ? B2B_CONFIG.QUOTE_ENDPOINT.trim() : '';
+    var endpoint = isSafeHttpsUrl(B2B_CONFIG.QUOTE_ENDPOINT)
+      ? B2B_CONFIG.QUOTE_ENDPOINT.trim()
+      : (window.location && window.location.protocol === 'https:' ? '/api/inquiry' : '');
 
     if (endpoint) {
       submitting = true;
       if (submitBtn) submitBtn.disabled = true;
-      setStatus('Sending your bulk quote request…', '');
+      setStatus('Submitting your bulk quote request…', '');
       fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
       }).then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        setStatus('Quote request received! We will reply within ' + B2B_CONFIG.TURNAROUND + ' with your itemized quote and lead time.', 'ok');
-        if (resultPre) resultPre.textContent = summaryText;
-        if (emailDraftLink) emailDraftLink.setAttribute('href', mailtoHref);
-        if (resultPanel) resultPanel.hidden = false;
-        if (window.kineticTrack) window.kineticTrack('b2b_quote_submit', { tier: payload.quantity });
-        form.reset();
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok || data.ok === false) {
+            var err = new Error('HTTP ' + res.status);
+            err.notConfigured = data && data.configured === false;
+            throw err;
+          }
+          setStatus('Quote request sent! We will reply within ' + B2B_CONFIG.TURNAROUND + ' with your itemized quote and lead time.', 'ok');
+          if (resultPre) resultPre.textContent = summaryText;
+          if (emailDraftLink) emailDraftLink.setAttribute('href', mailtoHref);
+          if (resultPanel) resultPanel.hidden = false;
+          if (window.kineticTrack) window.kineticTrack('b2b_quote_submit', { tier: payload.quantity });
+          form.reset();
+        });
       }).catch(function () {
-        setStatus('We could not reach the quote inbox automatically. Use the pre-filled email button below so nothing is lost.', 'error');
+        setStatus('Step 2 of 2 — Action required to send: click "Open Pre-Filled Email" or copy the summary below and send it to ' + contactEmail + '.', 'ok');
         if (resultPre) resultPre.textContent = summaryText;
         if (emailDraftLink) emailDraftLink.setAttribute('href', mailtoHref);
         if (resultPanel) resultPanel.hidden = false;
+        resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }).finally(function () {
         submitting = false;
         if (submitBtn) submitBtn.disabled = false;
       });
     } else {
-      // Zero-backend Day-1 flow: generate ready-to-send email draft + copyable summary
+      // Local/non-HTTPS fallback: clear 2-step email send instructions
       if (resultPre) resultPre.textContent = summaryText;
       if (emailDraftLink) emailDraftLink.setAttribute('href', mailtoHref);
       if (resultPanel) resultPanel.hidden = false;
-      setStatus('Your bulk quote summary is ready below. Click "Open Pre-Filled Email" or copy it to send from your school email — we reply within ' + B2B_CONFIG.TURNAROUND + '.', 'ok');
+      setStatus('Step 2 of 2 — Action required to send: click "Open Pre-Filled Email" or copy the summary below and send it to ' + contactEmail + '.', 'ok');
       if (window.kineticTrack) window.kineticTrack('b2b_quote_draft', { tier: payload.quantity });
       resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }

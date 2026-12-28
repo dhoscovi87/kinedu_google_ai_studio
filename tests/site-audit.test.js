@@ -88,6 +88,7 @@ describe('Route Allowlisting & Path Traversal Protection', () => {
       '/', '/index.html', '/start', '/projects', '/homeschool', '/privacy',
       '/thank-you', '/curriculum', '/portal', '/games', '/assignments', '/merch',
       '/schools', '/schools.html', '/kit-specs', '/kit-specs.html',
+      '/sample-lesson', '/terms', '/shipping', '/returns',
       '/robots.txt', '/sitemap.xml', '/site.webmanifest', '/firebase-applet-config.json',
     ];
     for (const route of routes) {
@@ -198,7 +199,7 @@ describe('HTML, Asset, SEO, Accessibility & CSP Hash Integrity', () => {
     }
   });
 
-  it('verifies merch.html, assignments.html, and schools.html have no leftover placeholders and keep key B2B guarantees', () => {
+  it('verifies merch.html, assignments.html, schools.html, and privacy.html have no placeholders and zero exposed Google Drive links exist', () => {
     const merchHtml = fs.readFileSync(path.join(ROOT, 'merch.html'), 'utf8');
     assert.ok(!merchHtml.includes('Swap in your final print-on-demand links'));
 
@@ -213,6 +214,17 @@ describe('HTML, Asset, SEO, Accessibility & CSP Hash Integrity', () => {
     assert.ok(!schoolsHtml.includes('[TBD'));
     assert.ok(!schoolsHtml.includes('[PLACEHOLDER'));
     assert.ok(!schoolsHtml.includes('Connecticut'));
+
+    const privacyHtml = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
+    assert.ok(!privacyHtml.includes('v1 (draft)'));
+    assert.ok(privacyHtml.includes('Firebase Authentication'));
+
+    // P0 regression guard: never expose internal Google Drive links in public HTML or JS
+    const publicJs = fs.readdirSync(path.join(ROOT, 'assets/js')).map((f) => path.join('assets/js', f));
+    for (const rel of [...htmlFiles, ...publicJs]) {
+      const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+      assert.ok(!content.includes('drive.google.com'), `Public file ${rel} must not contain internal Google Drive URLs`);
+    }
   });
 });
 
