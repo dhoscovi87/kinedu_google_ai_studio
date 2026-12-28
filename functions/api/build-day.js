@@ -93,7 +93,7 @@ export function buildSignup(body, now) {
     'KINETIC EDU BUILD DAY SIGN-UP',
     `Received: ${now.pt} (${now.iso})`,
     '',
-    `Session: Saturday, January 16, 2027, 10:30 AM to 1:30 PM, lunch included`,
+    `Session: Saturday, January 16, 2027, 10:30 AM to 1:30 PM with lunch`,
     `Parent or guardian: ${parentName}`,
     `Email: ${email}`,
     phone ? `Phone: ${phone}` : 'Phone: (not given)',
