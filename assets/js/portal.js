@@ -20,6 +20,7 @@ import {
   getDocs,
   setDoc,
   updateDoc,
+  deleteDoc,
   collection,
   query,
   where,
@@ -696,6 +697,126 @@ $('profile-form')?.addEventListener('submit', async (e) => {
   }
 });
 
+// ===== Child avatar (one per family, stored in /avatars/{uid} as a small data URL) =====
+const AVATAR_SIZE = 256;
+const AVATAR_MAX_CHARS = 140000; // must match isValidAvatar() in firestore.rules
+let currentAvatar = null;
+
+function renderAvatar(image) {
+  currentAvatar = image || null;
+  const who = $('who-avatar');
+  const preview = $('avatar-preview');
+  const empty = $('avatar-empty');
+  const remove = $('avatar-remove');
+  for (const img of [who, preview]) {
+    if (!img) continue;
+    if (currentAvatar) { img.src = currentAvatar; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  }
+  if (empty) empty.hidden = !!currentAvatar;
+  if (remove) remove.hidden = !currentAvatar;
+}
+
+async function loadAvatar() {
+  try {
+    const snap = await getDoc(doc(fb.db, 'avatars', currentUser.uid));
+    renderAvatar(snap.exists() ? snap.data().image : null);
+  } catch (err) {
+    console.error('Avatar load error:', err);
+    renderAvatar(null);
+  }
+}
+
+// Draw the picture onto a 256 x 256 square (centre crop). Re-drawing it also drops any
+// photo metadata, such as where a picture was taken.
+async function shrinkAvatar(file) {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = AVATAR_SIZE;
+  canvas.height = AVATAR_SIZE;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+  if (bitmap.close) bitmap.close();
+  for (const [type, quality] of [['image/webp', 0.85], ['image/jpeg', 0.85], ['image/jpeg', 0.7], ['image/jpeg', 0.5]]) {
+    const url = canvas.toDataURL(type, quality);
+    if (url.startsWith(`data:${type};base64,`) && url.length <= AVATAR_MAX_CHARS) return url;
+  }
+  throw new Error('avatar too large');
+}
+
+$('avatar-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const st = $('avatar-status');
+  const file = $('avatar-file')?.files?.[0];
+  const cartoon = $('avatar-cartoon');
+  const saveBtn = $('avatar-save');
+  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) {
+    st.className = 'status-err';
+    st.textContent = 'Please choose a PNG, JPG or WebP picture.';
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    st.className = 'status-err';
+    st.textContent = 'That file is too big. Please choose one under 15 MB.';
+    return;
+  }
+  if (!cartoon?.checked) {
+    st.className = 'status-err';
+    st.textContent = 'Please tick the box to confirm it is a cartoon avatar.';
+    cartoon?.focus();
+    return;
+  }
+  if (saveBtn) saveBtn.disabled = true;
+  st.className = 'status-muted';
+  st.textContent = 'Saving…';
+  try {
+    const image = await shrinkAvatar(file);
+    const ref = doc(fb.db, 'avatars', currentUser.uid);
+    const existingSnap = await getDoc(ref);
+    if (existingSnap.exists()) {
+      await updateDoc(ref, { image, cartoonConfirmed: true, updatedAt: serverTimestamp() });
+    } else {
+      await setDoc(ref, { ownerId: currentUser.uid, image, cartoonConfirmed: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+    renderAvatar(image);
+    e.target.reset();
+    st.className = 'status-ok';
+    st.textContent = 'Avatar saved.';
+  } catch (err) {
+    st.className = 'status-err';
+    st.textContent = 'Could not save the avatar. Please try another picture.';
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.WRITE, `avatars/${currentUser.uid}`);
+    } catch {
+      // Logged safely
+    }
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
+  }
+});
+
+$('avatar-remove')?.addEventListener('click', async () => {
+  if (!currentUser || !currentAvatar) return;
+  const st = $('avatar-status');
+  st.className = 'status-muted';
+  st.textContent = 'Removing…';
+  try {
+    await deleteDoc(doc(fb.db, 'avatars', currentUser.uid));
+    renderAvatar(null);
+    st.className = 'status-ok';
+    st.textContent = 'Avatar removed.';
+  } catch (err) {
+    st.className = 'status-err';
+    st.textContent = 'Could not remove the avatar. Please try again.';
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.DELETE, `avatars/${currentUser.uid}`);
+    } catch {
+      // Logged safely
+    }
+  }
+});
+
 // Admin: seed 3 starter Saturday slots explicitly on click (never on mount)
 async function seedStarterSlots(statusTarget) {
   const st = statusTarget || $('admin-status');
@@ -850,7 +971,7 @@ async function openPortalApp() {
   }
   try {
     renderProfileForm(currentProfile);
-    await loadAllMemberData();
+    await Promise.all([loadAllMemberData(), loadAvatar()]);
   } catch (err) {
     console.error('Portal boot error:', err);
     elSlotFeedback.className = 'status-err';
@@ -871,6 +992,7 @@ initKineticFirebase().then((instance) => {
       if (elConsent) elConsent.hidden = true;
       currentUser = null;
       currentProfile = null;
+      renderAvatar(null);
       elApp.hidden = true;
       elTabAdmin.hidden = true;
       return;

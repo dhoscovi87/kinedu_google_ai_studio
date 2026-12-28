@@ -294,6 +294,19 @@
         }
       },
       "required": ["ownerId", "itemId", "itemName", "size", "quantity", "email", "notes", "status", "createdAt", "updatedAt"]
+    },
+    "ChildAvatar": {
+      "title": "Child Avatar",
+      "description": "One cartoon avatar per family, made by the child with an AI tool and saved by the parent. Stored as a small data URL (256 x 256). Never a photo of the child.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "image": { "type": "string", "minLength": 100, "maxLength": 140000, "pattern": "^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$" },
+        "cartoonConfirmed": { "type": "boolean", "const": true },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "image", "cartoonConfirmed", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -320,6 +333,10 @@
     "/merchRequests/{requestId}": {
       "schema": { "$ref": "#/entities/MerchRequest" },
       "description": "Private merch pre-order interest requests."
+    },
+    "/avatars/{userId}": {
+      "schema": { "$ref": "#/entities/ChildAvatar" },
+      "description": "Private child avatar, readable only by the parent and the admin; requires parent consent."
     }
   }
 }
