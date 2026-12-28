@@ -53,6 +53,23 @@ describe('HTTP Security Headers & Server Hardening', () => {
     assert.ok(!scriptSrc.includes("'unsafe-eval'"), 'script-src must not allow unsafe-eval');
   });
 
+  it('allows WebAssembly on the Endless Canopy page only, and never JavaScript eval', async () => {
+    const cspOf = async (route) => (await fetch(`${baseUrl}${route}`)).headers.get('content-security-policy') || '';
+    const game = await cspOf('/endless-canopy');
+    assert.ok(game.includes("'wasm-unsafe-eval'"));
+    assert.ok(!game.includes("'unsafe-eval'"));
+    for (const route of ['/', '/games', '/portal']) assert.ok(!(await cspOf(route)).includes('wasm-unsafe-eval'), route);
+
+    // Cloudflare: the page's own policy must match the site policy apart from that one permission
+    const lines = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').split('\n').filter((l) => l.trim().startsWith('Content-Security-Policy:'));
+    assert.equal(lines.length, 2);
+    assert.equal(lines[1].replace(" 'wasm-unsafe-eval'", ''), lines[0]);
+
+    const wasm = await fetch(`${baseUrl}/assets/games/endless-canopy.wasm`);
+    assert.equal(wasm.status, 200);
+    assert.equal(wasm.headers.get('content-type'), 'application/wasm');
+  });
+
   it('sends HSTS when served behind HTTPS reverse proxy', async () => {
     const res = await fetch(`${baseUrl}/`, {
       headers: { 'x-forwarded-proto': 'https' },
@@ -86,7 +103,7 @@ describe('Route Allowlisting & Path Traversal Protection', () => {
   it('serves all allowlisted public pages and root files with 200', async () => {
     const routes = [
       '/', '/index.html', '/start', '/projects', '/homeschool', '/privacy',
-      '/thank-you', '/curriculum', '/portal', '/games', '/assignments', '/merch',
+      '/thank-you', '/curriculum', '/portal', '/games', '/endless-canopy', '/assignments', '/merch',
       '/schools', '/schools.html', '/kit-specs', '/kit-specs.html',
       '/sample-lesson', '/terms', '/shipping', '/returns', '/about',
       '/robots.txt', '/sitemap.xml', '/site.webmanifest', '/firebase-applet-config.json',
