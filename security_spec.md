@@ -8,6 +8,9 @@
 5. **Atomic Seat Counting**: Creating a booking at `/bookings/{bookingId}` requires `exists(/sessions/{sessionId})`, deterministic ID `sessionId + '_' + uid`, `status == 'confirmed'`, and `getAfter(/sessions/{sessionId}).data.bookedCount == get(/sessions/{sessionId}).data.bookedCount + 1` (and `bookedCount <= capacity`). Non-admins can only increment `bookedCount` by +1 when creating a booking or decrement by -1 when cancelling their own booking.
 6. **Immutable Ownership, Timestamps & Bounded Queries**: `ownerId` and `createdAt` cannot change after creation; `createdAt == request.time` on create, `updatedAt == request.time` on update. All collection `list` rules enforce `request.query.limit <= 100` to prevent unbounded collection scrapes.
 
+7. **Parent Consent First**: `/families/{uid}` can only be created with `consentVersion` (string) and `consentAt == request.time`, after the parent ticks the consent boxes in the portal. A profile made before the consent step can add consent once. Creating bookings, assignments or merch requests requires a family profile that holds consent (`hasConsent()`).
+8. **Booking Paused**: `bookingOpen()` returns `false`, so no booking can be created and no seat count can rise until the launch gate checklist is done. Cancelling an existing booking still works.
+
 ## Dirty Dozen Adversarial Payloads
 1. **Self-Admin Shadow Field**: Create `/families/{uid}` with extra field `isAdmin: true` → DENIED (`hasOnly` check).
 2. **Identity Spoofing**: Create `/bookings/slot1_other` with `ownerId: otherUid` → DENIED (`ownerId == request.auth.uid` + deterministic ID).

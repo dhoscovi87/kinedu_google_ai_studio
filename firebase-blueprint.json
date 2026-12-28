@@ -67,9 +67,19 @@
           "type": "string",
           "format": "date-time",
           "description": "Server last-updated timestamp."
+        },
+        "consentVersion": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Version of the parent consent wording the parent agreed to in the portal."
+        },
+        "consentAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the parent completed the consent step."
         }
       },
-      "required": ["ownerId", "parentName", "email", "childNickname", "ageTrack", "memberStatus", "createdAt", "updatedAt"]
+      "required": ["ownerId", "parentName", "email", "childNickname", "ageTrack", "memberStatus", "createdAt", "updatedAt", "consentVersion", "consentAt"]
     },
     "LabSession": {
       "title": "Lab Session",

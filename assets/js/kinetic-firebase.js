@@ -37,6 +37,13 @@ export const ADMIN_EMAILS = [
   'dhoscovi@gmail.com',
 ];
 
+// Version of the parent consent wording in portal.html. Change it when that wording changes.
+export const CONSENT_VERSION = '2026-12-28';
+
+// Reservations stay paused until the launch gate checklist in README.md is done.
+// To open them, set this to true AND change bookingOpen() in firestore.rules to return true.
+export const BOOKING_OPEN = false;
+
 export const OperationType = Object.freeze({
   CREATE: 'create',
   UPDATE: 'update',
