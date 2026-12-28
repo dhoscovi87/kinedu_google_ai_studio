@@ -39,11 +39,11 @@ const ITEMS = [
   },
   {
     id: 'kinetic-prebuilt-robot',
-    name: 'Pre-Assembled Robotics Kit',
+    name: 'Home Starter Robot Kit',
     price: '$45',
     img: 'assets/img/merch/kinetic-robot-kit.jpg',
-    alt: 'Pre-assembled matte navy Kinetic Edu smart robot car with teal wheels, ultrasonic distance sensor, and geometric K circuit emblem beside its keepsake box',
-    desc: 'Ready-to-code smart robot car finished in Ink Navy with our Kinetic Edu K logo, ultrasonic sensor, and keepsake box — no assembly required.',
+    alt: 'Matte navy Kinetic Edu smart robot car with teal wheels, ultrasonic distance sensor, and geometric K circuit emblem beside its keepsake box',
+    desc: 'Single-unit solder-free smart robot car kit for home tinkering — includes Ink Navy chassis, ultrasonic sensor, and keepsake box. Ordering 5+ for a school? Visit For Schools.',
     sizes: ['One Size']
   }
 ];

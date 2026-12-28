@@ -88,7 +88,7 @@ describe('Route Allowlisting & Path Traversal Protection', () => {
       '/', '/index.html', '/start', '/projects', '/homeschool', '/privacy',
       '/thank-you', '/curriculum', '/portal', '/games', '/assignments', '/merch',
       '/schools', '/schools.html', '/kit-specs', '/kit-specs.html',
-      '/sample-lesson', '/terms', '/shipping', '/returns',
+      '/sample-lesson', '/terms', '/shipping', '/returns', '/about',
       '/robots.txt', '/sitemap.xml', '/site.webmanifest', '/firebase-applet-config.json',
     ];
     for (const route of routes) {
@@ -143,7 +143,7 @@ describe('HTML, Asset, SEO, Accessibility & CSP Hash Integrity', () => {
         if (/^(https?:|mailto:|sms:|tel:|data:|#)/i.test(url)) continue;
         const clean = url.split('?')[0].split('#')[0].replace(/^\//, '');
         if (!clean) continue;
-        if (!fs.existsSync(path.join(ROOT, clean))) {
+        if (!fs.existsSync(path.join(ROOT, clean)) && !fs.existsSync(path.join(ROOT, `${clean}.html`))) {
           missing.push(`${file} -> ${url}`);
         }
       }
@@ -178,8 +178,8 @@ describe('HTML, Asset, SEO, Accessibility & CSP Hash Integrity', () => {
       assert.match(html, /<link[^>]+rel="canonical"/i, `${file} missing canonical link`);
       assert.match(html, /<meta[^>]+property="og:title"/i, `${file} missing og:title`);
       assert.match(html, /<link[^>]+rel="manifest"/i, `${file} missing webmanifest`);
-      for (const navHref of ['schools.html', 'curriculum.html', 'assignments.html', 'games.html', 'merch.html', 'projects.html', 'portal.html']) {
-        assert.ok(html.includes(`href="${navHref}"`), `${file} missing unified nav link ${navHref}`);
+      for (const navPath of ['/schools', '/curriculum', '/assignments', '/games', '/merch', '/projects', '/portal']) {
+        assert.ok(html.includes(`href="${navPath}"`), `${file} missing unified nav link ${navPath}`);
       }
     }
   });

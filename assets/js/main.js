@@ -408,49 +408,79 @@
       if (submit) { submit.disabled = true; }
       status(form, 'Sending…', '');
 
-      if (MODE === 'formspree' && safeFormspreeUrl) {
-        var fd = new FormData(form);
-        fetch(safeFormspreeUrl, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
-          .then(function (r) {
-            if (r.ok) { track('form_submitted', { form: type }); window.location.href = next; }
-            else { throw new Error('bad status'); }
-          })
-          .catch(function () {
-            status(form, 'Something went wrong. Please try again, or email us at ' + CONFIG.CONTACT_EMAIL + '.', 'error');
-            if (submit) submit.disabled = false;
-          });
-        return;
-      }
-      if (MODE === 'netlify') {
-        // form.submit() does not fire the submit event again, so there is no loop.
-        form.action = next; form.method = 'POST'; HTMLFormElement.prototype.submit.call(form); return;
-      }
-      // Email-direct fallback: prepare a pre-filled email draft to Kinetic Edu so families can send right away.
-      var lines = [];
       var fd = new FormData(form);
+      var lines = [];
+      var formObj = { source: 'homepage-' + (type || 'inquiry') };
       fd.forEach(function (val, key) {
         if (!val || key === 'company' || key === 'form_type') return;
         lines.push(key.replace(/_/g, ' ') + ': ' + String(val));
+        if (formObj[key]) formObj[key] = formObj[key] + ', ' + String(val);
+        else formObj[key] = String(val);
       });
       var subject = (type === 'booking' ? 'Kinetic Edu Lab Reservation' : 'Kinetic Edu Interest List') +
         (form.elements['date'] && form.elements['date'].value ? ' (' + form.elements['date'].value + ')' : '');
       var mailtoHref = 'mailto:' + CONFIG.CONTACT_EMAIL +
         '?subject=' + encodeURIComponent(subject) +
         '&body=' + encodeURIComponent(lines.join('\n'));
-      var statusEl = $('.form-status', form);
-      if (statusEl) {
-        statusEl.className = 'form-status is-ok';
-        statusEl.innerHTML = '';
-        var msg = doc.createTextNode('Your request summary is ready. ');
-        var link = doc.createElement('a');
-        link.href = mailtoHref;
-        link.textContent = 'Open your email draft to ' + CONFIG.CONTACT_EMAIL + ' →';
-        link.style.color = '#8CF0E3';
-        statusEl.appendChild(msg);
-        statusEl.appendChild(link);
+
+      function showEmailFallback() {
+        var statusEl = $('.form-status', form);
+        if (statusEl) {
+          statusEl.className = 'form-status is-ok';
+          statusEl.innerHTML = '';
+          var msg = doc.createTextNode('Step 2 of 2 — Action required to send: ');
+          var link = doc.createElement('a');
+          link.href = mailtoHref;
+          link.textContent = 'Open your pre-filled email to ' + CONFIG.CONTACT_EMAIL + ' →';
+          link.style.color = '#8CF0E3';
+          statusEl.appendChild(msg);
+          statusEl.appendChild(link);
+        }
+        if (submit) submit.disabled = false;
+        track('form_draft_ready', { form: type });
       }
-      if (submit) submit.disabled = false;
-      track('form_draft_ready', { form: type });
+
+      if (MODE === 'formspree' && safeFormspreeUrl) {
+        fetch(safeFormspreeUrl, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+          .then(function (r) {
+            if (r.ok) { track('form_submitted', { form: type }); window.location.href = next; }
+            else { throw new Error('bad status'); }
+          })
+          .catch(showEmailFallback);
+        return;
+      }
+      if (MODE === 'netlify') {
+        // form.submit() does not fire the submit event again, so there is no loop.
+        form.action = next; form.method = 'POST'; HTMLFormElement.prototype.submit.call(form); return;
+      }
+
+      // Default on HTTPS: POST to Cloudflare Pages Function /api/inquiry
+      if (window.location && window.location.protocol === 'https:') {
+        var payload = {
+          source: formObj.source,
+          name: formObj.parent_name || formObj.name || 'Parent Inquiry',
+          email: formObj.email || '',
+          phone: formObj.phone || '',
+          location: formObj.city || '',
+          notes: lines.join('\n')
+        };
+        fetch('/api/inquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (data) {
+            if (r.ok && data && data.ok) {
+              track('form_submitted', { form: type });
+              window.location.href = next;
+              return;
+            }
+            showEmailFallback();
+          });
+        }).catch(showEmailFallback);
+        return;
+      }
+      showEmailFallback();
     });
 
     // clear the group error as soon as an option is chosen

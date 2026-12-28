@@ -38,6 +38,8 @@ const PUBLIC_FILES = new Map([
   ['/terms', { file: 'terms.html', type: 'text/html; charset=utf-8' }],
   ['/shipping', { file: 'terms.html', type: 'text/html; charset=utf-8' }],
   ['/returns', { file: 'terms.html', type: 'text/html; charset=utf-8' }],
+  ['/about.html', { file: 'about.html', type: 'text/html; charset=utf-8' }],
+  ['/about', { file: 'about.html', type: 'text/html; charset=utf-8' }],
   ['/firebase-applet-config.json', { file: 'firebase-applet-config.json', type: 'application/json; charset=utf-8', cache: 'no-store' }],
   ['/404.html', { file: '404.html', type: 'text/html; charset=utf-8' }],
   ['/robots.txt', { file: 'robots.txt', type: 'text/plain; charset=utf-8', cache: 'public, max-age=3600' }],

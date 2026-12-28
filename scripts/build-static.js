@@ -25,6 +25,7 @@ export const PUBLIC_ROOT_FILES = [
   'kit-specs.html',
   'sample-lesson.html',
   'terms.html',
+  'about.html',
   '404.html',
   'robots.txt',
   'sitemap.xml',
