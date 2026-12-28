@@ -300,6 +300,16 @@ describe('Client-Side & Firestore Security Regressions', () => {
     assert.match(fbSrc, /export const BOOKING_OPEN = false;/);
     const portalJs = fs.readFileSync(path.join(ROOT, 'assets/js/portal.js'), 'utf8');
     assert.match(portalJs, /if \(!BOOKING_OPEN \|\| !currentUser/);
+    const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.ok(!home.includes('data-tab="booking" aria-pressed'), 'home page should not offer the Reserve a spot tab while booking is paused');
+    assert.ok(!/<li data-date="\d{4}-\d{2}-\d{2}">/.test(home), 'no public session should be listed while booking is paused');
+  });
+
+  it('states safety measures as plans, not as completed checks', () => {
+    const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    for (const phrase of ['Live Scan', '5:1 ratio', 'Verified safety standards', 'Allergy notes are collected privately']) {
+      assert.ok(!home.includes(phrase), `index.html still claims: ${phrase}`);
+    }
   });
 
   it('passes ESLint Firebase security rules validation', () => {
