@@ -16,6 +16,7 @@ export const PUBLIC_ROOT_FILES = [
   'homeschool.html',
   'privacy.html',
   'thank-you.html',
+  'build-day.html',
   'curriculum.html',
   'portal.html',
   'games.html',

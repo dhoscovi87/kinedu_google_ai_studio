@@ -9,6 +9,14 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cache-Control: no-cache
 
+/build-day
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/build-day.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
 /firebase-applet-config.json
   Cache-Control: no-store
 
