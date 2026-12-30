@@ -389,7 +389,7 @@ describe('Build day page for invited families (Jan 16)', () => {
   it('says who gets the answers and keeps the address, health details and emergency contacts off the page', () => {
     const html = page();
     assert.match(html, /hello@kineticedustem\.com/);
-    assert.match(html, /10:30 AM to 1:30 PM with lunch/);
+    assert.match(html, /10:30 AM to 1:30 PM with pizza/);
     assert.match(html, /address comes by text/);
     assert.ok(!/insurance|background check|insured|fingerprint/i.test(html), 'the build day page must not mention insurance or background checks');
     assert.ok(!/name="[^"]*(allerg|medic|health|emergency|address)/i.test(html));
