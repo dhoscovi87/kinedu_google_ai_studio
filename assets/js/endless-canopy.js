@@ -12,6 +12,7 @@ const MESSAGES = {
   'sign-in': ['Sign in with your parent account to play.', '/games', 'Sign in to play'],
   'verify-email': ['Please verify your email address in the Member Portal, then come back to play.', '/portal', 'Go to the Member Portal'],
   profile: ['Finish your family profile in the Member Portal to unlock this game.', '/portal', 'Finish your profile'],
+  consent: ['Please accept the parent consent step in the Member Portal to unlock this game.', '/portal', 'Go to the Member Portal'],
   paused: ['Your member access is currently paused. Email hello@kineticedustem.com to reactivate.', '/portal', 'Go to the Member Portal'],
   unavailable: ['We could not check your member access right now. Check your connection and reload to try again.', '/endless-canopy', 'Try again'],
 };
@@ -44,6 +45,7 @@ initKineticFirebase().then((fb) => waitForAuth(async (user) => {
     const snap = await getDoc(doc(fb.db, 'families', user.uid));
     if (!snap.exists()) return lock('profile');
     if (snap.data().memberStatus !== 'active') return lock('paused');
+    if (!snap.data().consentVersion) return lock('consent');
     member = user;
     return unlock();
   } catch {

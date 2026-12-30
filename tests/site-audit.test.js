@@ -286,6 +286,46 @@ describe('Client-Side & Firestore Security Regressions', () => {
     assert.ok(rules.includes('resource == null') && rules.includes('resource != null'), 'Expected null-resource guards on deterministic-ID gets');
   });
 
+  it('requires parent consent before any family data is saved', () => {
+    const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+    assert.match(rules, /incoming\(\)\.consentAt == request\.time/);
+    const hasConsentUses = rules.match(/hasConsent\(\) &&/g) || [];
+    assert.ok(hasConsentUses.length >= 3, 'bookings, assignments and merchRequests should require consent');
+
+    const portalHtml = fs.readFileSync(path.join(ROOT, 'portal.html'), 'utf8');
+    assert.ok(portalHtml.includes('id="portal-consent"'));
+    assert.ok(portalHtml.includes('id="c_is_parent"'));
+    assert.ok(portalHtml.includes('id="c_agree"'));
+
+    const portalJs = fs.readFileSync(path.join(ROOT, 'assets/js/portal.js'), 'utf8');
+    assert.ok(!portalJs.includes('ensureProfile'), 'the portal must not create a profile on sign-in');
+    assert.match(portalJs, /c_is_parent'\)\?\.checked/);
+    assert.match(portalJs, /consentVersion: CONSENT_VERSION/);
+
+    const gamesJs = fs.readFileSync(path.join(ROOT, 'assets/js/games.js'), 'utf8');
+    assert.match(gamesJs, /typeof data\.consentVersion !== 'string'/);
+  });
+
+  it('keeps reservations paused in both the rules and the portal', () => {
+    const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+    assert.match(rules, /function bookingOpen\(\) \{\s*return false;\s*\}/);
+    assert.match(rules, /bookingOpen\(\) && hasConsent\(\)/);
+    const fbSrc = fs.readFileSync(path.join(ROOT, 'assets/js/kinetic-firebase.js'), 'utf8');
+    assert.match(fbSrc, /export const BOOKING_OPEN = false;/);
+    const portalJs = fs.readFileSync(path.join(ROOT, 'assets/js/portal.js'), 'utf8');
+    assert.match(portalJs, /if \(!BOOKING_OPEN \|\| !currentUser/);
+    const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.ok(!home.includes('data-tab="booking" aria-pressed'), 'home page should not offer the Reserve a spot tab while booking is paused');
+    assert.ok(!/<li data-date="\d{4}-\d{2}-\d{2}">/.test(home), 'no public session should be listed while booking is paused');
+  });
+
+  it('states safety measures as plans, not as completed checks', () => {
+    const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    for (const phrase of ['Live Scan', '5:1 ratio', 'Verified safety standards', 'Allergy notes are collected privately']) {
+      assert.ok(!home.includes(phrase), `index.html still claims: ${phrase}`);
+    }
+  });
+
   it('passes ESLint Firebase security rules validation', () => {
     const out = execFileSync('npx', ['eslint', 'firestore.rules'], { cwd: ROOT, encoding: 'utf8' });
     assert.ok(typeof out === 'string');
@@ -345,7 +385,7 @@ describe('Cloudflare Pages Static Build & _headers', () => {
 describe('Members-only game engine', () => {
   const token = (claims) => `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.c2ln`;
   const good = token({ user_id: 'family1', email_verified: true });
-  const profile = (memberStatus) => Response.json({ fields: { memberStatus: { stringValue: memberStatus } } });
+  const profile = (memberStatus, consent = true) => Response.json({ fields: { memberStatus: { stringValue: memberStatus }, ...(consent ? { consentVersion: { stringValue: '2026-12-28' } } : {}) } });
 
   async function ask(authorization, answer) {
     const asked = [];
@@ -378,6 +418,7 @@ describe('Members-only game engine', () => {
       ['unverified email', `Bearer ${token({ user_id: 'family1', email_verified: false })}`, () => profile('active'), 403],
       ['no family profile', `Bearer ${good}`, () => Response.json({}, { status: 404 }), 403],
       ['paused member', `Bearer ${good}`, () => profile('paused'), 403],
+      ['no parent consent yet', `Bearer ${good}`, () => profile('active', false), 403],
       ['Firestore trouble', `Bearer ${good}`, () => Response.json({}, { status: 500 }), 503],
       ['no connection', `Bearer ${good}`, () => { throw new Error('offline'); }, 503],
     ];
@@ -394,6 +435,80 @@ describe('Members-only game engine', () => {
     assert.deepEqual(files.filter((f) => /\.wasm$|engine\.bin$|^games\//.test(f)), []);
     for (const route of ['/games/endless-canopy/engine.bin', '/assets/games/endless-canopy.wasm']) {
       assert.equal((await fetch(`${baseUrl}${route}`)).status, 404, route);
+    }
+  });
+});
+
+describe('Build day page for invited families (Jan 16)', () => {
+  const page = () => fs.readFileSync(path.join(ROOT, 'build-day.html'), 'utf8');
+
+  it('shows the same agreement text that the signed email carries', async () => {
+    const { renderAgreement } = await import('../scripts/render-build-day.js');
+    assert.ok(page().includes(renderAgreement()), 'run node scripts/render-build-day.js after changing shared/build-day-agreement.js');
+  });
+
+  it('is unlisted: noindex, not in the sitemap, not linked from other pages', () => {
+    const html = page();
+    assert.match(html, /<meta name="robots" content="noindex/);
+    assert.ok(!fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').includes('build-day'));
+    for (const f of fs.readdirSync(ROOT).filter((n) => n.endsWith('.html') && n !== 'build-day.html')) {
+      assert.ok(!fs.readFileSync(path.join(ROOT, f), 'utf8').includes('build-day'), `${f} links to the build day page`);
+    }
+    assert.match(fs.readFileSync(path.join(ROOT, '_headers'), 'utf8'), /\/build-day\n\s+X-Robots-Tag: noindex/);
+  });
+
+  it('says who gets the answers and keeps the address, health details and emergency contacts off the page', () => {
+    const html = page();
+    assert.match(html, /hello@kineticedustem\.com/);
+    assert.match(html, /10:30 AM to 1:30 PM with pizza/);
+    assert.match(html, /address comes by text/);
+    assert.ok(!/insurance|background check|insured|fingerprint/i.test(html), 'the build day page must not mention insurance or background checks');
+    assert.ok(!/name="[^"]*(allerg|medic|health|emergency|address)/i.test(html));
+  });
+
+  it('builds the emailed copy with signature, date, version and the full agreement', async () => {
+    const { buildSignup } = await import('../functions/api/build-day.js');
+    const { AGREEMENT_VERSION, AGREEMENT_ITEMS } = await import('../shared/build-day-agreement.js');
+    const now = { pt: 'Sunday, December 28, 2026, 9:00 AM PST', iso: '2026-12-28T17:00:00.000Z' };
+    const ok = buildSignup({ parent_name: 'Test Parent', email: 'p@example.com', child_name: 'Sam', child_age: '8', session: '2027-01-16', agree: 'yes', signature: 'Test Parent' }, now);
+    assert.equal(ok.errors, undefined);
+    assert.match(ok.text, /Signed electronically by typing the name: Test Parent/);
+    assert.ok(ok.text.includes(now.pt) && ok.text.includes(AGREEMENT_VERSION));
+    for (const it of AGREEMENT_ITEMS) assert.ok(ok.text.includes(it.body));
+    const bad = buildSignup({ parent_name: 'Test Parent', email: 'p@example.com', child_name: 'Sam', child_age: '8', session: '2027-01-23', signature: '' }, now);
+    assert.deepEqual(bad.errors, ['session', 'agreement', 'typed signature']);
+  });
+
+  it('refuses other sites and reports when email delivery is not set up', async () => {
+    const { onRequestPost } = await import('../functions/api/build-day.js');
+    const req = (origin, body) => new Request('https://kineticedustem.com/api/build-day', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    assert.equal((await onRequestPost({ request: req('https://evil.example', {}), env: {} })).status, 403);
+    const good = { parent_name: 'Test Parent', email: 'p@example.com', child_name: 'Sam', child_age: '8', session: '2027-01-16', agree: 'yes', signature: 'Test Parent' };
+    assert.equal((await onRequestPost({ request: req('https://kineticedustem.com', good), env: {} })).status, 503);
+    assert.equal((await onRequestPost({ request: req('https://kineticedustem.com', { ...good, website_url: 'x' }), env: {} })).status, 200);
+  });
+
+  it('sends the quiz result to /api/build-day only for the build day cohort', () => {
+    const js = fs.readFileSync(path.join(ROOT, 'assets/js/assessment.js'), 'utf8');
+    assert.match(js, /qs\.get\('cohort'\) === 'build-day'/);
+    assert.match(js, /\/api\/build-day\?kind=quiz/);
+    assert.match(page(), /href="\/start\?mode=full&amp;cohort=build-day"/);
+  });
+});
+
+describe('Service area wording', () => {
+  it('uses the one service-area phrase from main.js and names no single town', async () => {
+    const main = fs.readFileSync(path.join(ROOT, 'assets/js/main.js'), 'utf8');
+    const phrase = main.match(/SERVICE_AREA: '([^']+)'/)[1];
+    assert.equal(phrase, 'Serving families throughout the Central Valley and East Bay');
+    const { PUBLIC_ROOT_FILES } = await import('../scripts/build-static.js');
+    for (const f of PUBLIC_ROOT_FILES.filter((n) => n.endsWith('.html'))) {
+      const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      assert.ok(!/Mountain House|Tracy/.test(html), `${f} still names Tracy or Mountain House`);
+      if (html.includes('aria-label="Service area and display options"') && !f.startsWith('about')) assert.ok(html.includes(phrase), `${f} utility bar lacks the service-area phrase`);
+    }
+    for (const f of ['assets/js/main.js', 'assets/js/portal.js', 'metadata.json']) {
+      assert.ok(!/Mountain House|Tracy/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), `${f} still names Tracy or Mountain House`);
     }
   });
 });

@@ -37,6 +37,8 @@ export async function checkMember(authorization, config, fetcher = fetch) {
   // The claims can be trusted from here on, because Firestore accepted the token.
   if (claims.email_verified !== true) return { ok: false, status: 403, error: 'verify-email' };
   if (profile?.fields?.memberStatus?.stringValue !== 'active') return { ok: false, status: 403, error: 'paused' };
+  // The parent must have accepted the portal's consent step (see firestore.rules hasConsent()).
+  if (!profile?.fields?.consentVersion?.stringValue) return { ok: false, status: 403, error: 'consent' };
   return { ok: true };
 }
 

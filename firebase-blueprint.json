@@ -67,9 +67,19 @@
           "type": "string",
           "format": "date-time",
           "description": "Server last-updated timestamp."
+        },
+        "consentVersion": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Version of the parent consent wording the parent agreed to in the portal."
+        },
+        "consentAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the parent completed the consent step."
         }
       },
-      "required": ["ownerId", "parentName", "email", "childNickname", "ageTrack", "memberStatus", "createdAt", "updatedAt"]
+      "required": ["ownerId", "parentName", "email", "childNickname", "ageTrack", "memberStatus", "createdAt", "updatedAt", "consentVersion", "consentAt"]
     },
     "LabSession": {
       "title": "Lab Session",
@@ -284,6 +294,19 @@
         }
       },
       "required": ["ownerId", "itemId", "itemName", "size", "quantity", "email", "notes", "status", "createdAt", "updatedAt"]
+    },
+    "ChildAvatar": {
+      "title": "Child Avatar",
+      "description": "One cartoon avatar per family, made by the child with an AI tool and saved by the parent. Stored as a small data URL (256 x 256). Never a photo of the child.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "image": { "type": "string", "minLength": 100, "maxLength": 140000, "pattern": "^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$" },
+        "cartoonConfirmed": { "type": "boolean", "const": true },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "image", "cartoonConfirmed", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -310,6 +333,10 @@
     "/merchRequests/{requestId}": {
       "schema": { "$ref": "#/entities/MerchRequest" },
       "description": "Private merch pre-order interest requests."
+    },
+    "/avatars/{userId}": {
+      "schema": { "$ref": "#/entities/ChildAvatar" },
+      "description": "Private child avatar, readable only by the parent and the admin; requires parent consent."
     }
   }
 }

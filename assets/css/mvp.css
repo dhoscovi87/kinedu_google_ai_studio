@@ -61,6 +61,10 @@
   margin-bottom:var(--space-6);
 }
 .portal-bar__who{display:flex;flex-direction:column;gap:2px}
+.portal-bar__id{display:flex;align-items:center;gap:14px}
+.portal-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);flex:none}
+.portal-avatar--lg{width:128px;height:128px}
+.avatar-row{display:flex;align-items:center;gap:16px;margin-top:12px}
 .portal-bar__who strong{font-family:var(--font-head);font-size:18px;color:#fff}
 .portal-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--space-5)}
 .portal-tab{

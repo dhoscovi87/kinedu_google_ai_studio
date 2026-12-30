@@ -3,6 +3,8 @@ import {
   handleFirestoreError,
   OperationType,
   checkIsAdmin,
+  CONSENT_VERSION,
+  BOOKING_OPEN,
   signInWithGoogle,
   signUpWithEmail,
   signInWithEmail,
@@ -18,6 +20,7 @@ import {
   getDocs,
   setDoc,
   updateDoc,
+  deleteDoc,
   collection,
   query,
   where,
@@ -41,6 +44,7 @@ function esc(val) {
 const elLoading = $('portal-loading');
 const elOut = $('portal-logged-out');
 const elVerify = $('portal-verify-email');
+const elConsent = $('portal-consent');
 const elApp = $('portal-app');
 const elAuthErr = $('auth-error');
 const elAuthInfo = $('auth-info');
@@ -240,38 +244,105 @@ $('btn-signout')?.addEventListener('click', async () => {
   await logOut();
 });
 
-async function ensureProfile(user) {
-  const path = `families/${user.uid}`;
-  try {
-    const snap = await getDoc(doc(fb.db, 'families', user.uid));
-    if (snap.exists()) return snap.data();
-    const rawName = sanitizeText(user.displayName || 'Parent', 80);
-    const safeName = rawName.length >= 2 ? rawName : 'Parent';
-    const initial = {
+// Reads the family profile. It never creates one: a profile is saved only after the
+// parent completes the consent step (see saveConsent below).
+async function loadProfile(user) {
+  const snap = await getDoc(doc(fb.db, 'families', user.uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+function hasConsent(profile) {
+  return Boolean(profile && typeof profile.consentVersion === 'string' && profile.consentAt);
+}
+
+function showConsentGate(user, profile) {
+  elOut.hidden = true;
+  if (elVerify) elVerify.hidden = true;
+  elApp.hidden = true;
+  elTabAdmin.hidden = true;
+  const nameIn = $('c_parent_name');
+  const nickIn = $('c_child_nick');
+  const trackIn = $('c_age_track');
+  if (nameIn && !nameIn.value) nameIn.value = sanitizeText(profile?.parentName || user.displayName || '', 80);
+  if (nickIn && !nickIn.value && profile?.childNickname) nickIn.value = profile.childNickname;
+  if (trackIn && profile?.ageTrack) trackIn.value = profile.ageTrack;
+  const st = $('consent-status');
+  if (st) { st.className = 'status-muted'; st.textContent = ''; }
+  if (elConsent) elConsent.hidden = false;
+}
+
+async function saveConsent(user, existingProfile) {
+  const parentName = sanitizeText($('c_parent_name')?.value, 80);
+  const childNickname = sanitizeText($('c_child_nick')?.value, 30);
+  const ageTrack = $('c_age_track')?.value || '8-12';
+  const ref = doc(fb.db, 'families', user.uid);
+  if (existingProfile) {
+    await updateDoc(ref, {
+      parentName,
+      childNickname,
+      ageTrack,
+      consentVersion: CONSENT_VERSION,
+      consentAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } else {
+    await setDoc(ref, {
       ownerId: user.uid,
-      parentName: safeName,
-      email: sanitizeText(user.email, 160),
-      childNickname: 'Explorer',
-      ageTrack: '8-12',
+      parentName,
+      email: user.email,
+      childNickname,
+      ageTrack,
       memberStatus: 'active',
+      consentVersion: CONSENT_VERSION,
+      consentAt: serverTimestamp(),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    };
-    await setDoc(doc(fb.db, 'families', user.uid), initial);
-    const created = await getDoc(doc(fb.db, 'families', user.uid));
-    return created.exists() ? created.data() : initial;
-  } catch (err) {
-    console.error('ensureProfile failed:', err);
-    return {
-      ownerId: user.uid,
-      parentName: sanitizeText(user.displayName || 'Parent', 80).length >= 2 ? sanitizeText(user.displayName, 80) : 'Parent',
-      email: sanitizeText(user.email, 160),
-      childNickname: 'Explorer',
-      ageTrack: '8-12',
-      memberStatus: 'active',
-    };
+    });
   }
+  const snap = await getDoc(ref);
+  return snap.exists() ? snap.data() : null;
 }
+
+$('consent-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const st = $('consent-status');
+  const btn = $('btn-consent-submit');
+  const parentName = sanitizeText($('c_parent_name')?.value, 80);
+  const childNickname = sanitizeText($('c_child_nick')?.value, 30);
+  if (parentName.length < 2 || childNickname.length < 1) {
+    st.className = 'status-err';
+    st.textContent = 'Please enter your name (2 or more letters) and your child\'s first name or nickname.';
+    return;
+  }
+  if (!$('c_is_parent')?.checked || !$('c_agree')?.checked) {
+    st.className = 'status-err';
+    st.textContent = 'Please tick both boxes to continue. Nothing has been saved.';
+    return;
+  }
+  if (!currentUser) return;
+  if (btn) btn.disabled = true;
+  st.className = 'status-muted';
+  st.textContent = 'Saving your family profile…';
+  try {
+    currentProfile = await saveConsent(currentUser, currentProfile);
+    if (elConsent) elConsent.hidden = true;
+    await openPortalApp();
+  } catch (err) {
+    st.className = 'status-err';
+    st.textContent = 'Could not save your profile. Please try again.';
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.WRITE, `families/${currentUser.uid}`);
+    } catch {
+      // Logged safely
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+});
+
+$('btn-consent-signout')?.addEventListener('click', async () => {
+  await logOut();
+});
 
 function renderProfileForm(profile) {
   if (!profile) return;
@@ -309,6 +380,8 @@ function renderSlots() {
         actionHtml = `<span class="status-muted">Cancelled (email us to rebook)</span>`;
       } else if (isFull || s.status === 'closed') {
         actionHtml = `<span class="status-err">${s.status === 'closed' ? 'Closed' : 'Full'}</span>`;
+      } else if (!BOOKING_OPEN) {
+        actionHtml = `<span class="status-muted">Reservations open soon</span>`;
       } else {
         actionHtml = `<button type="button" class="btn btn--primary" data-book-slot="${esc(s.id)}">Reserve spot</button>`;
       }
@@ -341,7 +414,7 @@ function renderSlots() {
 }
 
 async function bookSlot(sessionId, btn) {
-  if (!currentUser || !currentProfile) return;
+  if (!BOOKING_OPEN || !currentUser || !hasConsent(currentProfile)) return;
   btn.disabled = true;
   elSlotFeedback.className = 'status-muted';
   elSlotFeedback.textContent = 'Reserving your spot…';
@@ -624,6 +697,126 @@ $('profile-form')?.addEventListener('submit', async (e) => {
   }
 });
 
+// ===== Child avatar (one per family, stored in /avatars/{uid} as a small data URL) =====
+const AVATAR_SIZE = 256;
+const AVATAR_MAX_CHARS = 140000; // must match isValidAvatar() in firestore.rules
+let currentAvatar = null;
+
+function renderAvatar(image) {
+  currentAvatar = image || null;
+  const who = $('who-avatar');
+  const preview = $('avatar-preview');
+  const empty = $('avatar-empty');
+  const remove = $('avatar-remove');
+  for (const img of [who, preview]) {
+    if (!img) continue;
+    if (currentAvatar) { img.src = currentAvatar; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  }
+  if (empty) empty.hidden = !!currentAvatar;
+  if (remove) remove.hidden = !currentAvatar;
+}
+
+async function loadAvatar() {
+  try {
+    const snap = await getDoc(doc(fb.db, 'avatars', currentUser.uid));
+    renderAvatar(snap.exists() ? snap.data().image : null);
+  } catch (err) {
+    console.error('Avatar load error:', err);
+    renderAvatar(null);
+  }
+}
+
+// Draw the picture onto a 256 x 256 square (centre crop). Re-drawing it also drops any
+// photo metadata, such as where a picture was taken.
+async function shrinkAvatar(file) {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = AVATAR_SIZE;
+  canvas.height = AVATAR_SIZE;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+  if (bitmap.close) bitmap.close();
+  for (const [type, quality] of [['image/webp', 0.85], ['image/jpeg', 0.85], ['image/jpeg', 0.7], ['image/jpeg', 0.5]]) {
+    const url = canvas.toDataURL(type, quality);
+    if (url.startsWith(`data:${type};base64,`) && url.length <= AVATAR_MAX_CHARS) return url;
+  }
+  throw new Error('avatar too large');
+}
+
+$('avatar-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const st = $('avatar-status');
+  const file = $('avatar-file')?.files?.[0];
+  const cartoon = $('avatar-cartoon');
+  const saveBtn = $('avatar-save');
+  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) {
+    st.className = 'status-err';
+    st.textContent = 'Please choose a PNG, JPG or WebP picture.';
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    st.className = 'status-err';
+    st.textContent = 'That file is too big. Please choose one under 15 MB.';
+    return;
+  }
+  if (!cartoon?.checked) {
+    st.className = 'status-err';
+    st.textContent = 'Please tick the box to confirm it is a cartoon avatar.';
+    cartoon?.focus();
+    return;
+  }
+  if (saveBtn) saveBtn.disabled = true;
+  st.className = 'status-muted';
+  st.textContent = 'Saving…';
+  try {
+    const image = await shrinkAvatar(file);
+    const ref = doc(fb.db, 'avatars', currentUser.uid);
+    const existingSnap = await getDoc(ref);
+    if (existingSnap.exists()) {
+      await updateDoc(ref, { image, cartoonConfirmed: true, updatedAt: serverTimestamp() });
+    } else {
+      await setDoc(ref, { ownerId: currentUser.uid, image, cartoonConfirmed: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+    renderAvatar(image);
+    e.target.reset();
+    st.className = 'status-ok';
+    st.textContent = 'Avatar saved.';
+  } catch (err) {
+    st.className = 'status-err';
+    st.textContent = 'Could not save the avatar. Please try another picture.';
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.WRITE, `avatars/${currentUser.uid}`);
+    } catch {
+      // Logged safely
+    }
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
+  }
+});
+
+$('avatar-remove')?.addEventListener('click', async () => {
+  if (!currentUser || !currentAvatar) return;
+  const st = $('avatar-status');
+  st.className = 'status-muted';
+  st.textContent = 'Removing…';
+  try {
+    await deleteDoc(doc(fb.db, 'avatars', currentUser.uid));
+    renderAvatar(null);
+    st.className = 'status-ok';
+    st.textContent = 'Avatar removed.';
+  } catch (err) {
+    st.className = 'status-err';
+    st.textContent = 'Could not remove the avatar. Please try again.';
+    try {
+      handleFirestoreError(fb.auth, err, OperationType.DELETE, `avatars/${currentUser.uid}`);
+    } catch {
+      // Logged safely
+    }
+  }
+});
+
 // Admin: seed 3 starter Saturday slots explicitly on click (never on mount)
 async function seedStarterSlots(statusTarget) {
   const st = statusTarget || $('admin-status');
@@ -637,7 +830,7 @@ async function seedStarterSlots(statusTarget) {
       dateLabel: 'Sat, Jan 16, 2027',
       timeLabel: '9:30 am – 12:30 pm',
       ageTrack: 'all',
-      location: 'Tracy / Mountain House area, CA',
+      location: 'Central Valley & East Bay, CA',
       priceLabel: '$75 Pilot',
       capacity: 8,
     },
@@ -648,7 +841,7 @@ async function seedStarterSlots(statusTarget) {
       dateLabel: 'Sat, Jan 23, 2027',
       timeLabel: '9:30 am – 12:30 pm',
       ageTrack: '8-12',
-      location: 'Tracy / Mountain House area, CA',
+      location: 'Central Valley & East Bay, CA',
       priceLabel: '$85 Drop-in',
       capacity: 8,
     },
@@ -659,7 +852,7 @@ async function seedStarterSlots(statusTarget) {
       dateLabel: 'Sat, Jan 30, 2027',
       timeLabel: '9:30 am – 12:30 pm',
       ageTrack: 'all',
-      location: 'Tracy / Mountain House area, CA',
+      location: 'Central Valley & East Bay, CA',
       priceLabel: '$85 Drop-in',
       capacity: 8,
     },
@@ -729,7 +922,7 @@ $('admin-slot-form')?.addEventListener('submit', async (e) => {
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
     e.target.reset();
-    $('s_loc').value = 'Tracy / Mountain House area, CA';
+    $('s_loc').value = 'Central Valley & East Bay, CA';
     $('s_price').value = '$75 Pilot';
     $('s_cap').value = '8';
     st.className = 'status-ok';
@@ -752,13 +945,33 @@ async function enterVerifiedPortal(user) {
   currentUser = user;
   elOut.hidden = true;
   if (elVerify) elVerify.hidden = true;
-  elApp.hidden = false;
-  currentAdmin = await checkIsAdmin(fb.db, user);
-  elTabAdmin.hidden = !currentAdmin;
   try {
-    currentProfile = await ensureProfile(user);
+    currentProfile = await loadProfile(user);
+  } catch (err) {
+    console.error('Profile load error:', err);
+    elLoading.hidden = false;
+    elLoading.innerHTML = '<p class="status-err">Unable to load your family profile right now. Please refresh and try again.</p>';
+    return;
+  }
+  if (!hasConsent(currentProfile)) {
+    showConsentGate(user, currentProfile);
+    return;
+  }
+  await openPortalApp();
+}
+
+async function openPortalApp() {
+  if (elConsent) elConsent.hidden = true;
+  elApp.hidden = false;
+  currentAdmin = await checkIsAdmin(fb.db, currentUser);
+  elTabAdmin.hidden = !currentAdmin;
+  if (!BOOKING_OPEN && elSlotFeedback) {
+    elSlotFeedback.className = 'small muted';
+    elSlotFeedback.textContent = 'Upcoming lab sessions. Reservations open once our safety checklist is complete.';
+  }
+  try {
     renderProfileForm(currentProfile);
-    await loadAllMemberData();
+    await Promise.all([loadAllMemberData(), loadAvatar()]);
   } catch (err) {
     console.error('Portal boot error:', err);
     elSlotFeedback.className = 'status-err';
@@ -776,11 +989,16 @@ initKineticFirebase().then((instance) => {
     if (!user) {
       elOut.hidden = false;
       if (elVerify) elVerify.hidden = true;
+      if (elConsent) elConsent.hidden = true;
+      currentUser = null;
+      currentProfile = null;
+      renderAvatar(null);
       elApp.hidden = true;
       elTabAdmin.hidden = true;
       return;
     }
     if (!user.emailVerified) {
+      if (elConsent) elConsent.hidden = true;
       elOut.hidden = true;
       elApp.hidden = true;
       elTabAdmin.hidden = true;

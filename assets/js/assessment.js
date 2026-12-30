@@ -482,6 +482,9 @@
   var siteParams = root.KINETIC_PARAMS || {};
   var qs = new URLSearchParams(root.location.search);
   var MODE = qs.get('mode') === 'full' ? 'full' : 'quick';
+  // Invited build-day families (build-day.html links here with cohort=build-day): the result
+  // goes by email through this site's own /api/build-day, and nothing is stored online.
+  var BUILD_DAY = qs.get('cohort') === 'build-day';
   var DRAFT_KEY = 'kinetic-assessment-draft';
   var rand = cryptoRand();
   var tracked = {};
@@ -491,6 +494,7 @@
     try { if (typeof root.kineticTrack === 'function') root.kineticTrack(name); } catch (e) { /* never break the page */ }
   }
   function endpoint() {
+    if (BUILD_DAY && /^https:$/.test(root.location.protocol)) return root.location.origin + '/api/build-day?kind=quiz';
     var raw = (root.KINETIC_CONFIG && root.KINETIC_CONFIG.ASSESSMENT_ENDPOINT) || siteConfig.ASSESSMENT_ENDPOINT || '';
     return typeof raw === 'string' && /^https:\/\/[^\s]+$/i.test(raw.trim()) ? raw.trim() : '';
   }
@@ -1380,7 +1384,7 @@
       sent.then(function (res) {
         if (!res || (res.type !== 'opaque' && !res.ok)) throw new Error('bad status');
         S.saved = true; track('assessment_saved'); clearDraft();
-        status.className = 'form-status ka-status-msg is-ok'; status.textContent = 'Saved! Your code is ' + S.code + '. Next: reserve a spot below.';
+        status.className = 'form-status ka-status-msg is-ok'; status.textContent = BUILD_DAY ? 'Saved! Komlan has the result. Your code is ' + S.code + '. You are all set for January 16.' : 'Saved! Your code is ' + S.code + '. Next: reserve a spot below.';
       }).catch(function () {
         saveB.disabled = false; status.className = 'form-status ka-status-msg is-error';
         status.textContent = 'We could not save this just now. Your code is still ' + S.code + ', and you can reserve a spot without saving.';
@@ -1402,6 +1406,9 @@
       el('a', { class: 'btn btn--teal', href: 'start.html?mode=full&rec=' + encodeURIComponent(S.code), 'data-cta': 'assessment-full' }, ['Do the full starting point now']),
       el('p', { class: 'small muted', text: 'About 12 minutes, with your child. It sets the growth path you will review before choosing a module.' })]));
     else ctas.push(el('p', { class: 'small' }, [el('button', { type: 'button', class: 'ka-linkbtn', onclick: startOver }, ['Assess another child'])]));
+    if (BUILD_DAY) ctas = [el('h3', { text: 'Next steps' }),
+      el('p', { class: 'small', text: 'Press Save above so Komlan gets the result. Komlan will text you the project choices.' }),
+      el('div', { class: 'ka-ctas' }, [el('a', { class: 'btn btn--secondary', href: '/build-day' }, ['Back to the build day page'])])];
     var next = card('next', ctas);
 
     var foot = el('p', { class: 'small muted ka-foot', text: full

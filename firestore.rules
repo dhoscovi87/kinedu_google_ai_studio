@@ -44,11 +44,23 @@ service cloud.firestore {
     function isAdmin() {
       return isVerified() && request.auth.token.email == 'dhoscovi@gmail.com';
     }
+    // Reservations stay closed until the launch gate checklist is done. Change to true to open them
+    // (and set BOOKING_OPEN in assets/js/kinetic-firebase.js).
+    function bookingOpen() {
+      return false;
+    }
+    // A parent has signed in, verified their email and accepted the consent step in the portal.
+    function hasConsent() {
+      return exists(/databases/$(database)/documents/families/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/families/$(request.auth.uid)).data.keys().hasAll(['consentVersion', 'consentAt']);
+    }
 
     // ===== Validation Blueprints =====
     function isValidFamily(d) {
       return d.keys().hasAll(['ownerId', 'parentName', 'email', 'childNickname', 'ageTrack', 'memberStatus', 'createdAt', 'updatedAt']) &&
-        d.keys().hasOnly(['ownerId', 'parentName', 'email', 'childNickname', 'ageTrack', 'memberStatus', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['ownerId', 'parentName', 'email', 'childNickname', 'ageTrack', 'memberStatus', 'createdAt', 'updatedAt', 'consentVersion', 'consentAt']) &&
+        (!('consentVersion' in d) || (d.consentVersion is string && d.consentVersion.size() >= 1 && d.consentVersion.size() <= 20)) &&
+        (!('consentAt' in d) || d.consentAt is timestamp) &&
         isValidId(d.ownerId) &&
         d.parentName is string && d.parentName.size() >= 2 && d.parentName.size() <= 80 &&
         isValidEmail(d.email) &&
@@ -130,6 +142,8 @@ service cloud.firestore {
         request.auth.uid == userId &&
         incoming().ownerId == request.auth.uid &&
         incoming().email == request.auth.token.email &&
+        incoming().consentVersion is string &&
+        incoming().consentAt == request.time &&
         incoming().memberStatus == 'active' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
@@ -142,9 +156,47 @@ service cloud.firestore {
           (
             request.auth.uid == userId &&
             incoming().diff(existing()).affectedKeys().hasOnly(['parentName', 'childNickname', 'ageTrack', 'updatedAt'])
+          ) ||
+          (
+            // Action: a parent whose profile predates the consent step accepts it once
+            request.auth.uid == userId &&
+            !('consentVersion' in existing()) &&
+            incoming().consentVersion is string &&
+            incoming().consentAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['parentName', 'childNickname', 'ageTrack', 'consentVersion', 'consentAt', 'updatedAt'])
           )
         );
       allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // ===== /avatars/{userId} (one cartoon avatar per family, kept apart from the profile) =====
+    // The picture is a small image stored as a data URL (no Firebase Storage needed). The browser
+    // shrinks it to 256 x 256 before saving, which also drops photo metadata such as location.
+    function isValidAvatar(d) {
+      return d.keys().hasOnly(['ownerId', 'image', 'cartoonConfirmed', 'createdAt', 'updatedAt']) &&
+        d.keys().hasAll(['ownerId', 'image', 'cartoonConfirmed', 'createdAt', 'updatedAt']) &&
+        d.ownerId is string &&
+        d.image is string && d.image.size() >= 100 && d.image.size() <= 140000 &&
+        d.image.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$') &&
+        d.cartoonConfirmed == true &&
+        d.createdAt is timestamp && d.updatedAt is timestamp;
+    }
+    match /avatars/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (isAdmin() || request.auth.uid == userId);
+      allow list: if isAdmin() && request.query.limit <= 100;
+      allow create: if isValidId(userId) && isVerified() && hasConsent() &&
+        request.auth.uid == userId &&
+        isValidAvatar(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerified() && hasConsent() &&
+        request.auth.uid == userId &&
+        isValidAvatar(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && isVerified() && (isAdmin() || request.auth.uid == userId);
     }
 
     // ===== /sessions/{sessionId} (public schedule, atomic +/-1 seat delta on booking) =====
@@ -162,6 +214,7 @@ service cloud.firestore {
           isAdmin() ||
           (
             // Action: parent reserves 1 seat atomically with /bookings/{sessionId}_{uid}
+            bookingOpen() &&
             incoming().diff(existing()).affectedKeys().hasOnly(['bookedCount', 'status', 'updatedAt']) &&
             existing().status == 'open' &&
             incoming().bookedCount == existing().bookedCount + 1 &&
@@ -195,6 +248,7 @@ service cloud.firestore {
       );
       allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid) && request.query.limit <= 100;
       allow create: if isValidId(bookingId) && isVerified() &&
+        bookingOpen() && hasConsent() &&
         isValidBooking(incoming()) &&
         incoming().ownerId == request.auth.uid &&
         incoming().email == request.auth.token.email &&
@@ -240,7 +294,7 @@ service cloud.firestore {
           progressId[0 : request.auth.uid.size() + 1] == (request.auth.uid + '_'))
       );
       allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid) && request.query.limit <= 100;
-      allow create: if isValidId(progressId) && isVerified() &&
+      allow create: if isValidId(progressId) && isVerified() && hasConsent() &&
         isValidAssignment(incoming()) &&
         incoming().ownerId == request.auth.uid &&
         progressId == (request.auth.uid + '_' + incoming().lessonId) &&
@@ -268,7 +322,7 @@ service cloud.firestore {
         (resource != null && existing().ownerId == request.auth.uid)
       );
       allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid) && request.query.limit <= 100;
-      allow create: if isValidId(requestId) && isVerified() &&
+      allow create: if isValidId(requestId) && isVerified() && hasConsent() &&
         isValidMerchRequest(incoming()) &&
         incoming().ownerId == request.auth.uid &&
         incoming().email == request.auth.token.email &&

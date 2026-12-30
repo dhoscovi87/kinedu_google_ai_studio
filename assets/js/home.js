@@ -631,7 +631,9 @@
     t.addEventListener('click', function () { show(t.getAttribute('data-tab')); });
   });
 
-  show(P.intent === 'interest' ? 'interest' : 'booking');
+  // While reservations are paused, index.html has no "Reserve a spot" tab, so only the interest list shows.
+  var bookingOpen = tabs.some(function (b) { return b.getAttribute('data-tab') === 'booking'; });
+  show(P.intent === 'interest' || !bookingOpen ? 'interest' : 'booking');
 
   if (P.intent === 'interest' && P.program && PROGRAM_TO_BOX[P.program]) {
     var box = interest.querySelector('input[name="interested_in"][value="' + PROGRAM_TO_BOX[P.program] + '"]');

@@ -140,7 +140,7 @@ async function handleRequest(itemId, btn) {
     msgEl.textContent = `Requested ${quantity} × ${size}! View it anytime in your Member Portal.`;
   } catch (err) {
     msgEl.className = 'status-err';
-    msgEl.textContent = 'Could not save request. Please try again.';
+    msgEl.innerHTML = 'Could not save request. If you have not yet finished your family profile, do that in the <a href="portal.html" style="color:#8CF0E3">Member Portal</a> first, then try again.';
     try {
       handleFirestoreError(fb.auth, err, OperationType.CREATE, `merchRequests/${reqId}`);
     } catch {

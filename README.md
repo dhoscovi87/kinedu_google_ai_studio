@@ -139,6 +139,14 @@ Until a form tool is connected, the page shows a yellow "connect a form tool" no
 7. **Pilot pricing** ($75 per child, 3 hours, Sat Nov 7, 2026, 9:30 am to 12:30 pm) is your decision from our planning chat, not the spec. Standing Saturday Lab prices are still placeholders.
 8. **Dark, 3D look and self-hosted fonts** (Unbounded and Lexend) replace the lighter v1 look and the Google-hosted Space Grotesk. This was your request after the first version; the spec's colors and brand stay.
 
+## Member portal: admin, consent and booking
+
+- **Admin.** Admin rights go to the one verified email set in `isAdmin()` in `firestore.rules` and `ADMIN_EMAILS` in `assets/js/kinetic-firebase.js`; change both together.
+- **Parent consent.** Nothing about a family is saved until a parent ticks both consent boxes in the portal (parent or guardian and 18+, and agreement to what is stored). The rules refuse family profiles without consent, and refuse bookings, assignments and merch requests from accounts without a consented profile. If you change the consent wording in `portal.html`, change `CONSENT_VERSION` in `assets/js/kinetic-firebase.js`.
+- **Child avatar.** In the Family Profile tab a parent can save one cartoon avatar, shown next to their name. The browser shrinks it to 256 x 256 and saves it in Firestore at `avatars/{uid}` as a data URL, so Firebase Storage is not needed. The rules require consent, a small image and the cartoon box ticked. Publish `firestore.rules` before this goes live.
+- **Booking is paused.** Upcoming sessions show "Reservations open soon". To open reservations after the gate checklist below is done, set `BOOKING_OPEN = true` in `assets/js/kinetic-firebase.js` and change `bookingOpen()` in `firestore.rules` to return `true`, then deploy the rules.
+- **Email sign-in.** Turn on Email/Password under Firebase Authentication > Sign-in method, or the email form shows a not-enabled message.
+
 ## Gate checklist: before anyone can reserve or pay
 
 Do not publish the reservation form or take any payment until all of these are true:
