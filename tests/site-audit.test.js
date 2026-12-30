@@ -382,60 +382,36 @@ describe('Cloudflare Pages Static Build & _headers', () => {
   });
 });
 
-describe('Members-only game engine', () => {
-  const token = (claims) => `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.c2ln`;
-  const good = token({ user_id: 'family1', email_verified: true });
-  const profile = (memberStatus, consent = true) => Response.json({ fields: { memberStatus: { stringValue: memberStatus }, ...(consent ? { consentVersion: { stringValue: '2026-12-28' } } : {}) } });
+describe('Endless Canopy, free for everyone', () => {
+  const page = () => fs.readFileSync(path.join(ROOT, 'endless-canopy.html'), 'utf8');
 
-  async function ask(authorization, answer) {
-    const asked = [];
-    const app = createApp({ memberFetch: async (url, init) => { asked.push([url, init.headers.Authorization]); return answer(); } });
-    const srv = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
-    try {
-      const res = await fetch(`http://127.0.0.1:${srv.address().port}/api/endless-canopy`, { headers: authorization ? { authorization } : {} });
-      return { res, asked, body: Buffer.from(await res.arrayBuffer()) };
-    } finally {
-      await new Promise((resolve) => srv.close(resolve));
-    }
-  }
-
-  it('gives the engine to an active member, after Firestore has accepted their token', async () => {
-    const { res, asked, body } = await ask(`Bearer ${good}`, () => profile('active'));
+  it('serves the engine as a public WebAssembly file, with no sign-in', async () => {
+    const res = await fetch(`${baseUrl}/assets/games/endless-canopy.wasm`);
     assert.equal(res.status, 200);
-    assert.match(res.headers.get('cache-control'), /private, no-store/);
-    assert.equal(body.subarray(0, 4).toString('latin1'), '\0asm');
-    assert.ok(asked[0][0].startsWith('https://firestore.googleapis.com/v1/projects/') && asked[0][0].endsWith('/documents/families/family1'));
-    assert.equal(asked[0][1], `Bearer ${good}`);
+    assert.equal(Buffer.from(await res.arrayBuffer()).subarray(0, 4).toString('latin1'), '\0asm');
+    assert.ok(!fs.existsSync(path.join(ROOT, 'functions/api/endless-canopy.js')), 'no members-only function is left');
+    assert.ok(!/kinetic-firebase|getIdToken|Authorization/.test(fs.readFileSync(path.join(ROOT, 'assets/js/endless-canopy.js'), 'utf8')));
   });
 
-  it('refuses everyone else', async () => {
-    const no = [
-      ['no token', undefined, () => profile('active'), 401],
-      ['not a token', 'Bearer hello', () => profile('active'), 401],
-      ['path tricks in the user id', `Bearer ${token({ user_id: '../sessions/x', email_verified: true })}`, () => profile('active'), 401],
-      ['forged or expired token', `Bearer ${good}`, () => Response.json({}, { status: 401 }), 401],
-      ['rules say no', `Bearer ${good}`, () => Response.json({}, { status: 403 }), 401],
-      ['unverified email', `Bearer ${token({ user_id: 'family1', email_verified: false })}`, () => profile('active'), 403],
-      ['no family profile', `Bearer ${good}`, () => Response.json({}, { status: 404 }), 403],
-      ['paused member', `Bearer ${good}`, () => profile('paused'), 403],
-      ['no parent consent yet', `Bearer ${good}`, () => profile('active', false), 403],
-      ['Firestore trouble', `Bearer ${good}`, () => Response.json({}, { status: 500 }), 503],
-      ['no connection', `Bearer ${good}`, () => { throw new Error('offline'); }, 503],
-    ];
-    for (const [name, auth, answer, status] of no) {
-      const { res, body } = await ask(auth, answer);
-      assert.equal(res.status, status, name);
-      assert.ok(!body.includes('\0asm'), name);
-    }
+  it('says Built by Kinetic Edu and links parents to the normal sign-up, not the build day page', () => {
+    assert.match(page(), /Built by <a href="\/">Kinetic Edu<\/a>/);
+    assert.match(page(), /href="\/portal">Join Kinetic Edu/);
+    assert.ok(!page().includes('/build-day'));
   });
 
-  it('never publishes the engine with the public files', async () => {
-    const { buildStaticSite } = await import('../scripts/build-static.js');
-    const files = fs.readdirSync(buildStaticSite(path.join(ROOT, 'dist')), { recursive: true }).map(String);
-    assert.deepEqual(files.filter((f) => /\.wasm$|engine\.bin$|^games\//.test(f)), []);
-    for (const route of ['/games/endless-canopy/engine.bin', '/assets/games/endless-canopy.wasm']) {
-      assert.equal((await fetch(`${baseUrl}${route}`)).status, 404, route);
-    }
+  it('asks for, stores and sends nothing about the player, and loads only its own files', () => {
+    const code = ['endless-canopy.js', 'endless-canopy-game.js', 'endless-canopy-engine.js']
+      .map((f) => fs.readFileSync(path.join(ROOT, 'assets/js', f), 'utf8')).join('\n');
+    assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|sendBeacon|XMLHttpRequest|WebSocket/.test(code));
+    assert.deepEqual([...code.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]), ["'/assets/games/endless-canopy.wasm'"]);
+    assert.ok(!/https?:\/\//.test(code));
+    assert.ok(!/<form|<input(?![^>]*type="range")/.test(page()), 'only the zoom slider takes input');
+  });
+
+  it('is listed for everyone on the games page, outside the members-only area', () => {
+    const games = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const at = games.indexOf('href="/endless-canopy"');
+    assert.ok(at > 0 && at < games.indexOf('id="games-locked"'));
   });
 });
 

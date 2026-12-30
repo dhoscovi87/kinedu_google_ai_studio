@@ -50,3 +50,5 @@
 .games-feature img{width:100%;height:auto;border-radius:var(--radius-img);display:block}
 @media (min-width:860px){.games-feature{grid-template-columns:1.15fr 1fr}}
 #ec-science+.lede{margin-top:12px}
+.ec-cover__text .ec-credit{flex-basis:100%;font-size:15px;opacity:.9}.ec-cover__text .ec-credit a{color:#fff;text-decoration:underline}
+.games-group{color:#fff;margin:0 0 14px}

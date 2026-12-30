@@ -1,5 +1,5 @@
 // Endless Canopy: Kinetic Edu's bird-flight game. Loaded only after the player presses Play.
-// The world, wildlife and flight physics run in a WebAssembly engine that only members can download
+// The world, wildlife and flight physics run in a WebAssembly engine (assets/games/endless-canopy.wasm)
 // (Rust source in games/endless-canopy/); this file draws them and handles controls, sound and the journal.
 // It stores nothing, sends nothing and loads only files from this site.
 import * as THREE from '../vendor/three-r180/three.module.min.js'

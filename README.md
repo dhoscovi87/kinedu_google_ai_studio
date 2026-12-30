@@ -36,9 +36,8 @@ Done so far: `robot-car-sensor` (hands fitting a sensor board onto a robot car) 
 | `index.html` | Home page: 3D hero, who it is for, growth path, how it starts, programs and hours, projects, "see what a lab feels like", Gesture Commander, safety, schedule, sign-up forms, FAQ |
 | `start.html` | Starting-point quiz (quick version by default, `?mode=full` for the longer one) |
 | `projects.html` | Project gallery: a 3D ring of twelve project photos you can spin (drag, sideways scroll, arrow keys or buttons), filters by age and growth-path stage, a lightbox for each project, and the full grid below |
-| `games.html` | Games page for signed-in families |
-| `endless-canopy.html` | Bird-flight game for signed-in families. `assets/js/endless-canopy.js` is the member gate and Play button, `endless-canopy-game.js` draws the game |
-| `functions/api/endless-canopy.js`, `shared/member-gate.js` | Give the game's engine to active members only, checked on the server. The engine (`games/endless-canopy/engine.bin`), its Rust source and build script are never published |
+| `games.html` | Games page: free games for everyone under Play now, member games after sign-in |
+| `endless-canopy.html` | Bird-flight game, free for everyone, built by Kinetic Edu. `assets/js/endless-canopy.js` is the Play button, `endless-canopy-game.js` draws the game, and the engine is `assets/games/endless-canopy.wasm` (Rust source and build script in `games/endless-canopy/`, not published). It stores and sends nothing about the player |
 | `homeschool.html` | Homeschool page with a plain-language California options guide |
 | `privacy.html` | Privacy and photo policy (draft, needs attorney review) |
 | `thank-you.html` | Shown after a form is sent; changes by `?intent=reserve`, `interest` or `trial` |

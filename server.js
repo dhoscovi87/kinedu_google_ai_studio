@@ -1,8 +1,6 @@
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import fs from 'node:fs';
-import { checkMember, ENGINE_HEADERS } from './shared/member-gate.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,7 +79,7 @@ function buildContentSecurityPolicy({ wasm = false } = {}) {
   ].join('; ');
 }
 
-export function createApp({ memberFetch = fetch } = {}) {
+export function createApp() {
   const app = express();
   const cspHeader = buildContentSecurityPolicy();
   const wasmCspHeader = buildContentSecurityPolicy({ wasm: true });
@@ -114,18 +112,6 @@ export function createApp({ memberFetch = fetch } = {}) {
       return res.status(405).type('text/plain; charset=utf-8').send('Method Not Allowed');
     }
     return next();
-  });
-
-  // Endless Canopy engine: members only. Same check as functions/api/endless-canopy.js on Cloudflare.
-  app.get('/api/endless-canopy', async (req, res) => {
-    const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8'));
-    const member = await checkMember(req.headers.authorization, config, memberFetch);
-    if (!member.ok) {
-      res.setHeader('Cache-Control', 'no-store');
-      return res.status(member.status).json({ error: member.error });
-    }
-    res.set(ENGINE_HEADERS);
-    return res.send(fs.readFileSync(path.join(__dirname, 'games/endless-canopy/engine.bin')));
   });
 
   // Serve static assets (CSS, JS, fonts, images, videos, captions, vendor libraries)
