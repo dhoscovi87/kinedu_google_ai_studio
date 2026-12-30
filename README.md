@@ -36,6 +36,8 @@ Done so far: `robot-car-sensor` (hands fitting a sensor board onto a robot car) 
 | `index.html` | Home page: 3D hero, who it is for, growth path, how it starts, programs and hours, projects, "see what a lab feels like", Gesture Commander, safety, schedule, sign-up forms, FAQ |
 | `start.html` | Starting-point quiz (quick version by default, `?mode=full` for the longer one) |
 | `projects.html` | Project gallery: a 3D ring of twelve project photos you can spin (drag, sideways scroll, arrow keys or buttons), filters by age and growth-path stage, a lightbox for each project, and the full grid below |
+| `games.html` | Games page: free games for everyone under Play now, member games after sign-in |
+| `endless-canopy.html` | Bird-flight game, free for everyone, built by Kinetic Edu. `assets/js/endless-canopy.js` is the Play button, `endless-canopy-game.js` draws the game, and the engine is `assets/games/endless-canopy.wasm` (Rust source and build script in `games/endless-canopy/`, not published). It stores and sends nothing about the player |
 | `homeschool.html` | Homeschool page with a plain-language California options guide |
 | `privacy.html` | Privacy and photo policy (draft, needs attorney review) |
 | `thank-you.html` | Shown after a form is sent; changes by `?intent=reserve`, `interest` or `trial` |
@@ -47,6 +49,7 @@ Done so far: `robot-car-sensor` (hands fitting a sensor board onto a robot car) 
 | `assets/js/home.js`, `assessment.js` | Sign-up tabs; quiz logic (scoring rules in a config block at the top) |
 | `assets/js/gallery.js`, `assets/css/gallery.css` | The project ring and lightbox on `projects.html`. A **SETTINGS block** at the top of the script sets the self-turning speed, flick friction and glide |
 | `assets/vendor/three.min.js` | three.js r159 (MIT licence, notice in `LICENSE-three-MIT.txt`). Loaded only after the page is idle |
+| `assets/vendor/three-r180/` | three.js r180 (MIT), used only by Endless Canopy and loaded when Play is pressed |
 | `assets/fonts/` | Unbounded (headings) and Lexend (body), SIL Open Font License (licence files included) |
 | `assets/img/hero-robot.webp` | Still picture of the 3D robot. Shown first, and kept when WebGL or JavaScript is off |
 | `assets/img/ph/` | Placeholder photos (SVG) and video posters (JPG) |

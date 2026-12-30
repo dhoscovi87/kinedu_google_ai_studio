@@ -53,6 +53,20 @@ describe('HTTP Security Headers & Server Hardening', () => {
     assert.ok(!scriptSrc.includes("'unsafe-eval'"), 'script-src must not allow unsafe-eval');
   });
 
+  it('allows WebAssembly on the Endless Canopy page only, and never JavaScript eval', async () => {
+    const cspOf = async (route) => (await fetch(`${baseUrl}${route}`)).headers.get('content-security-policy') || '';
+    const game = await cspOf('/endless-canopy');
+    assert.ok(game.includes("'wasm-unsafe-eval'"));
+    assert.ok(!game.includes("'unsafe-eval'"));
+    for (const route of ['/', '/games', '/portal']) assert.ok(!(await cspOf(route)).includes('wasm-unsafe-eval'), route);
+
+    // Cloudflare: the page's own policy must match the site policy apart from that one permission
+    const lines = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').split('\n').filter((l) => l.trim().startsWith('Content-Security-Policy:'));
+    const own = lines.filter((l) => l.includes("'wasm-unsafe-eval'"));
+    assert.equal(own.length, 1);
+    assert.equal(own[0].replace(" 'wasm-unsafe-eval'", ''), lines[0]);
+  });
+
   it('sends HSTS when served behind HTTPS reverse proxy', async () => {
     const res = await fetch(`${baseUrl}/`, {
       headers: { 'x-forwarded-proto': 'https' },
@@ -86,7 +100,7 @@ describe('Route Allowlisting & Path Traversal Protection', () => {
   it('serves all allowlisted public pages and root files with 200', async () => {
     const routes = [
       '/', '/index.html', '/start', '/projects', '/homeschool', '/privacy',
-      '/thank-you', '/curriculum', '/portal', '/games', '/assignments', '/merch',
+      '/thank-you', '/curriculum', '/portal', '/games', '/endless-canopy', '/assignments', '/merch',
       '/schools', '/schools.html', '/kit-specs', '/kit-specs.html',
       '/sample-lesson', '/terms', '/shipping', '/returns', '/about',
       '/robots.txt', '/sitemap.xml', '/site.webmanifest', '/firebase-applet-config.json',
@@ -365,6 +379,39 @@ describe('Cloudflare Pages Static Build & _headers', () => {
         assert.ok(headersFile.includes(`sha256-${hash}`), `_headers missing CSP hash sha256-${hash} for ${file}`);
       }
     }
+  });
+});
+
+describe('Endless Canopy, free for everyone', () => {
+  const page = () => fs.readFileSync(path.join(ROOT, 'endless-canopy.html'), 'utf8');
+
+  it('serves the engine as a public WebAssembly file, with no sign-in', async () => {
+    const res = await fetch(`${baseUrl}/assets/games/endless-canopy.wasm`);
+    assert.equal(res.status, 200);
+    assert.equal(Buffer.from(await res.arrayBuffer()).subarray(0, 4).toString('latin1'), '\0asm');
+    assert.ok(!fs.existsSync(path.join(ROOT, 'functions/api/endless-canopy.js')), 'no members-only function is left');
+    assert.ok(!/kinetic-firebase|getIdToken|Authorization/.test(fs.readFileSync(path.join(ROOT, 'assets/js/endless-canopy.js'), 'utf8')));
+  });
+
+  it('says Built by Kinetic Edu and links parents to the normal sign-up, not the build day page', () => {
+    assert.match(page(), /Built by <a href="\/">Kinetic Edu<\/a>/);
+    assert.match(page(), /href="\/portal">Join Kinetic Edu/);
+    assert.ok(!page().includes('/build-day'));
+  });
+
+  it('asks for, stores and sends nothing about the player, and loads only its own files', () => {
+    const code = ['endless-canopy.js', 'endless-canopy-game.js', 'endless-canopy-engine.js']
+      .map((f) => fs.readFileSync(path.join(ROOT, 'assets/js', f), 'utf8')).join('\n');
+    assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|sendBeacon|XMLHttpRequest|WebSocket/.test(code));
+    assert.deepEqual([...code.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]), ["'/assets/games/endless-canopy.wasm'"]);
+    assert.ok(!/https?:\/\//.test(code));
+    assert.ok(!/<form|<input(?![^>]*type="range")/.test(page()), 'only the zoom slider takes input');
+  });
+
+  it('is listed for everyone on the games page, outside the members-only area', () => {
+    const games = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const at = games.indexOf('href="/endless-canopy"');
+    assert.ok(at > 0 && at < games.indexOf('id="games-locked"'));
   });
 });
 

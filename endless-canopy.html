@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endless Canopy: Free Flight Game | Kinetic Edu</title>
+<meta name="description" content="Fly an African fish eagle over a jungle that never ends. A free game built by Kinetic Edu about flight, forces and African wildlife.">
+<link rel="canonical" href="https://kineticedustem.com/endless-canopy">
+<meta property="og:title" content="Endless Canopy: Free Flight Game | Kinetic Edu">
+<meta property="og:description" content="Fly an African fish eagle over a jungle that never ends. A free game built by Kinetic Edu about flight, forces and African wildlife.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kineticedustem.com/endless-canopy">
+<meta property="og:image" content="https://kineticedustem.com/assets/img/games/endless-canopy-og.jpg">
+<meta property="og:site_name" content="Kinetic Edu">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A1A33">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/mvp.css">
+<link rel="stylesheet" href="assets/css/endless-canopy.css">
+<script>document.documentElement.className+=' js'</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<aside class="utility-bar" aria-label="Service area and display options"><div class="container"><span>Serving families throughout the Central Valley and East Bay</span><span>Email us at: <a data-contact-email href="mailto:hello@kineticedustem.com">hello@kineticedustem.com</a> <button class="calm-toggle calm-toggle--bar" type="button" aria-pressed="false" title="Turns off 3D movement and animations">Calm mode</button></span></div></aside>
+
+<header class="site-header" id="site-header">
+<div class="container">
+<a class="brand" href="/" aria-label="Kinetic Edu home">
+<svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#fff"/><path d="M10 7v18M10 16l9-9M10 16l9 9" stroke="#13233F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23" cy="7" r="2.5" fill="#FFC23D"/><circle cx="23" cy="25" r="2.5" fill="#F26B1D"/></svg>
+<span data-brand>Kinetic Edu</span>
+</a>
+<nav class="nav" aria-label="Main">
+<a href="/schools">For Schools</a>
+<a href="/curriculum">Curriculum</a>
+<a href="/assignments">Assignments</a>
+<a href="/games">Games</a>
+<a href="/merch">Merch</a>
+<a href="/projects">Projects</a>
+</nav>
+<div class="header-actions">
+<a class="btn btn--teal mobile-start" href="/portal">Portal</a>
+<a class="btn btn--teal nav-cta" href="/portal">Member Portal</a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-panel" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+</div>
+</header>
+
+<div class="mobile-panel" id="mobile-panel" role="dialog" aria-modal="true" aria-label="Menu">
+<div class="mobile-panel__top">
+<span class="brand"><span data-brand>Kinetic Edu</span></span>
+<button class="menu-toggle mobile-close" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+<nav aria-label="Mobile">
+<a href="/">Home</a>
+<a href="/schools">For Schools (Bulk Kits)</a>
+<a href="/curriculum">Curriculum</a>
+<a href="/assignments">Assignments</a>
+<a href="/games">Games</a>
+<a href="/merch">Merch</a>
+<a href="/projects">Projects</a>
+<a href="/portal">Member Portal</a>
+</nav>
+</div>
+
+<main id="main">
+<section class="mvp-hero">
+<div class="container">
+<div class="mvp-hero__head">
+<p class="eyebrow">Free game · Built by Kinetic Edu</p>
+<h1>Endless Canopy</h1>
+<p class="lede">Fly a fish eagle over an African jungle that never ends. Follow the rivers, find eight kinds of wildlife, and feel how a bird stays up.</p>
+</div>
+</div>
+</section>
+
+<section class="section section--ink" aria-label="Endless Canopy game">
+<div class="container">
+<div class="ec-stage" id="ec-stage">
+<div class="ec-cover" id="ec-cover">
+<img src="assets/img/games/endless-canopy.webp" width="1600" height="900" alt="A fish eagle gliding above a jungle river, seen from behind">
+<div class="ec-cover__text">
+<button type="button" class="btn btn--primary" id="ec-play">Play</button>
+<p id="ec-note">Turn your sound on. Full screen looks best.</p>
+<p class="ec-credit">Built by <a href="/">Kinetic Edu</a>. Free to play, no sign-in.</p>
+</div>
+</div>
+<div class="ec-hud" id="ec-hud">
+<div class="ec-bar">
+<button type="button" id="ec-jour" aria-expanded="false" aria-controls="ec-book">Journal <span id="ec-tally">0/8</span></button>
+<button type="button" id="ec-auto" aria-pressed="false">Autopilot</button>
+<button type="button" id="ec-sun">Time</button>
+<button type="button" id="ec-photo">Photo</button>
+<button type="button" id="ec-snd" aria-pressed="true">Sound on</button>
+<button type="button" id="ec-full" aria-pressed="false">Full screen</button>
+</div>
+<div class="ec-book" id="ec-book" role="region" aria-label="Field journal" hidden>
+<ul id="ec-list"></ul>
+<div class="cluster"><button type="button" id="ec-new">New world</button><button type="button" id="ec-inv" aria-pressed="false">Invert climb</button></div>
+</div>
+<div class="ec-toast" id="ec-toast" role="status"><span id="ec-t1"></span><strong id="ec-t2"></strong><span id="ec-t3"></span></div>
+<label class="ec-zoom">Eagle eye<input type="range" id="ec-z" min="0" max="1" step=".005" value=".28" aria-label="Zoom, from eagle eye to overhead">Overhead</label>
+<div class="ec-pads"><button type="button" id="ec-dive">Dive</button><button type="button" id="ec-flap">Flap</button></div>
+<div class="ec-read"><div><b id="ec-r1">0</b>km/h</div><div><b id="ec-r2">0</b>m up</div><div><b id="ec-r3">0.0</b>km flown</div></div>
+</div>
+<div class="ec-stick" id="ec-stick" hidden><i></i></div>
+<div class="ec-shot" id="ec-shot" hidden><img alt="Photo of your flight"><div class="cluster"><a class="btn btn--primary" id="ec-save" download="endless-canopy.png">Save photo</a><button type="button" id="ec-shut">Close</button></div></div>
+</div>
+<ul class="ec-keys">
+<li class="ec-desk"><strong>Arrows or WASD</strong> steer, or drag</li>
+<li class="ec-desk"><strong>Space</strong> flap</li>
+<li class="ec-desk"><strong>Shift</strong> dive</li>
+<li class="ec-desk"><strong>Scroll</strong> zoom</li>
+<li class="ec-touch"><strong>Drag</strong> to steer</li>
+<li class="ec-touch"><strong>Pinch</strong> to zoom</li>
+</ul>
+</div>
+</section>
+
+<section class="section section--ink" aria-labelledby="ec-science">
+<div class="container stack">
+<div>
+<h2 id="ec-science">Test how flight works</h2>
+<p class="lede">The eagle follows simple physics: gravity, drag, and the push from its wings. Watch the speed number while you try these.</p>
+</div>
+<div class="grid grid--3">
+<div class="card"><h3>Dive for speed</h3><p>Hold dive from high up. Height turns into speed, because gravity pulls you along your path. That is energy changing form.</p></div>
+<div class="card"><h3>Climb without flapping</h3><p>Hit top speed in a dive, then steer up. You rise and slow down, trading speed back for height. How high can you coast?</p></div>
+<div class="card"><h3>Lean to turn</h3><p>A bird turns by tilting its wings to one side. Tilt further and the turn gets tighter. Drones and airplanes turn the same way.</p></div>
+</div>
+<div class="card card--tint-mint">
+<h3>Then build it</h3>
+<p>Endless Canopy is built by Kinetic Edu. In our Tilt-Remote Car project, kids build a controller that steers by tilting, just like the eagle's wings. Families who join get more games, including ones that kids play with the controllers they build.</p>
+<div class="cluster"><a class="btn btn--primary" href="/projects#tilt-remote-car">See the Tilt-Remote Car</a><a class="btn btn--secondary" href="/portal">Join Kinetic Edu</a><a class="btn btn--secondary" href="/games">All games</a></div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="site-footer" id="contact">
+<div class="container">
+<div class="footer-grid">
+<div><a class="brand" href="/"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#fff"/><path d="M10 7v18M10 16l9-9M10 16l9 9" stroke="#13233F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23" cy="7" r="2.5" fill="#FFC23D"/><circle cx="23" cy="25" r="2.5" fill="#F26B1D"/></svg><span data-brand>Kinetic Edu</span></a><p style="margin-top:12px">Mobile STEM &amp; robotics learning lab, built around your child.</p></div>
+<div><h2>Explore</h2><ul><li><a href="/portal">Member Portal</a></li><li><a href="/curriculum">Curriculum</a></li><li><a href="/assignments">Assignments</a></li><li><a href="/merch">Merch</a></li></ul></div>
+<div><h2>Contact</h2><ul><li><a data-contact-email href="mailto:hello@kineticedustem.com">hello@kineticedustem.com</a></li><li>Email-first support · reply within 1 business day</li></ul></div>
+</div>
+<div class="footer-bottom"><p>Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.</p><div class="footer-bottom__links"><span>© 2026 Kinetic Edu</span><a href="/about">About</a>
+<a href="/privacy">Privacy &amp; Photo Policy</a>
+<a href="/terms">Terms, Shipping &amp; Returns</a><button class="calm-toggle" type="button" aria-pressed="false">Calm mode</button></div></div>
+</div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+<script type="module" src="assets/js/endless-canopy.js"></script>
+</body>
+</html>

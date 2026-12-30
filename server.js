@@ -26,6 +26,8 @@ const PUBLIC_FILES = new Map([
   ['/portal', { file: 'portal.html', type: 'text/html; charset=utf-8' }],
   ['/games.html', { file: 'games.html', type: 'text/html; charset=utf-8' }],
   ['/games', { file: 'games.html', type: 'text/html; charset=utf-8' }],
+  ['/endless-canopy.html', { file: 'endless-canopy.html', type: 'text/html; charset=utf-8' }],
+  ['/endless-canopy', { file: 'endless-canopy.html', type: 'text/html; charset=utf-8' }],
   ['/assignments.html', { file: 'assignments.html', type: 'text/html; charset=utf-8' }],
   ['/assignments', { file: 'assignments.html', type: 'text/html; charset=utf-8' }],
   ['/merch.html', { file: 'merch.html', type: 'text/html; charset=utf-8' }],
@@ -56,7 +58,10 @@ const INLINE_SCRIPT_HASHES = [
   "'sha256-tToyI98uj7JWcHVhurVvN7z8LjfosYrnj39qBHL4V+s='",
 ];
 
-function buildContentSecurityPolicy() {
+// Pages that run a WebAssembly game. Only these may compile WebAssembly; JavaScript eval stays blocked.
+const WASM_PAGES = new Set(['/endless-canopy', '/endless-canopy.html']);
+
+function buildContentSecurityPolicy({ wasm = false } = {}) {
   const frameAncestors = process.env.CSP_FRAME_ANCESTORS || "'self'";
   return [
     "default-src 'self'",
@@ -64,7 +69,7 @@ function buildContentSecurityPolicy() {
     "object-src 'none'",
     "form-action 'self' https://formspree.io https://docs.google.com",
     `frame-ancestors ${frameAncestors}`,
-    `script-src 'self' ${INLINE_SCRIPT_HASHES.join(' ')} https://www.gstatic.com https://apis.google.com https://accounts.google.com`,
+    `script-src 'self'${wasm ? " 'wasm-unsafe-eval'" : ''} ${INLINE_SCRIPT_HASHES.join(' ')} https://www.gstatic.com https://apis.google.com https://accounts.google.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://*.googleusercontent.com https://www.google.com/images/cleardot.gif",
     "font-src 'self'",
@@ -77,13 +82,14 @@ function buildContentSecurityPolicy() {
 export function createApp() {
   const app = express();
   const cspHeader = buildContentSecurityPolicy();
+  const wasmCspHeader = buildContentSecurityPolicy({ wasm: true });
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
   // Enforce strict HTTP security headers on every response
   app.use((req, res, next) => {
-    res.setHeader('Content-Security-Policy', cspHeader);
+    res.setHeader('Content-Security-Policy', WASM_PAGES.has(req.path) ? wasmCspHeader : cspHeader);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (!process.env.CSP_FRAME_ANCESTORS) {
       res.setHeader('X-Frame-Options', 'SAMEORIGIN');

@@ -20,6 +20,7 @@ export const PUBLIC_ROOT_FILES = [
   'curriculum.html',
   'portal.html',
   'games.html',
+  'endless-canopy.html',
   'assignments.html',
   'merch.html',
   'schools.html',
