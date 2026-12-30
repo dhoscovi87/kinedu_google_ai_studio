@@ -415,6 +415,15 @@ describe('Endless Canopy, free for everyone', () => {
   });
 });
 
+describe('No unverified staff claims', () => {
+  it('no public page claims guides are background checked, cleared, CPR trained or insured', () => {
+    for (const file of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+      const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      assert.ok(!/background check|fingerprint|Live Scan|CPR|insurance details|insured/i.test(text), `${file} makes a staff check or insurance claim`);
+    }
+  });
+});
+
 describe('Build day page for invited families (Jan 16)', () => {
   const page = () => fs.readFileSync(path.join(ROOT, 'build-day.html'), 'utf8');
 
