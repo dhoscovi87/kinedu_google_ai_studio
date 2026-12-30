@@ -830,7 +830,7 @@ async function seedStarterSlots(statusTarget) {
       dateLabel: 'Sat, Jan 16, 2027',
       timeLabel: '9:30 am – 12:30 pm',
       ageTrack: 'all',
-      location: 'Tracy / Mountain House area, CA',
+      location: 'Central Valley & East Bay, CA',
       priceLabel: '$75 Pilot',
       capacity: 8,
     },
@@ -841,7 +841,7 @@ async function seedStarterSlots(statusTarget) {
       dateLabel: 'Sat, Jan 23, 2027',
       timeLabel: '9:30 am – 12:30 pm',
       ageTrack: '8-12',
-      location: 'Tracy / Mountain House area, CA',
+      location: 'Central Valley & East Bay, CA',
       priceLabel: '$85 Drop-in',
       capacity: 8,
     },
@@ -852,7 +852,7 @@ async function seedStarterSlots(statusTarget) {
       dateLabel: 'Sat, Jan 30, 2027',
       timeLabel: '9:30 am – 12:30 pm',
       ageTrack: 'all',
-      location: 'Tracy / Mountain House area, CA',
+      location: 'Central Valley & East Bay, CA',
       priceLabel: '$85 Drop-in',
       capacity: 8,
     },
@@ -922,7 +922,7 @@ $('admin-slot-form')?.addEventListener('submit', async (e) => {
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
     e.target.reset();
-    $('s_loc').value = 'Tracy / Mountain House area, CA';
+    $('s_loc').value = 'Central Valley & East Bay, CA';
     $('s_price').value = '$75 Pilot';
     $('s_cap').value = '8';
     st.className = 'status-ok';
