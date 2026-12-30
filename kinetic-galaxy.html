@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Kinetic Galaxy: Member Game | Kinetic Edu</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Kinetic Galaxy, a Kinetic Edu member game: fly from the Sun to Neptune, with keys, touch or a tilt controller you build.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="https://kineticedustem.com/kinetic-galaxy">
+<meta property="og:title" content="Kinetic Galaxy: Member Game | Kinetic Edu">
+<style>
+@font-face{font-family:"Baloo 2";src:url(/assets/fonts/baloo-2-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Baloo 2";src:url(/assets/fonts/baloo-2-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Nunito;src:url(/assets/fonts/nunito-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(/assets/fonts/nunito-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(/assets/fonts/nunito-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:dark;--bg:#050816;--ink:#f3f6ff;--muted:#a9b6d8;--accent:#ff8a3d;--cyan:#5fe3ff;--gold:#ffc94a;--green:#5ef0a0;--panel:rgba(8,13,36,.82);--line:rgba(150,180,255,.22)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:rgba(120,150,255,.16);border:1px solid var(--line)}
+button:hover{background:rgba(120,150,255,.26)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,56px);font-weight:800;color:#fff}
+h2{font-size:clamp(28px,4.4vw,40px);font-weight:800}
+.sm{font-size:14px;color:var(--muted)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#hud button{pointer-events:auto}
+.tl{position:absolute;left:16px;top:12px}
+.tl .big{font-family:"Baloo 2",sans-serif;font-size:34px;line-height:1;color:#fff}
+.tl .sm{color:var(--gold)}
+.tc{position:absolute;left:50%;top:10px;transform:translateX(-50%);text-align:center;width:min(560px,64vw)}
+#route{display:flex;justify-content:space-between;align-items:center;position:relative;padding:6px 4px 2px}
+#route::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:rgba(160,190,255,.28)}
+#route i{position:relative;width:12px;height:12px;border-radius:50%;background:#3b4870;border:2px solid #5b6a99;flex:none}
+#route i.seen{background:var(--cyan);border-color:#bff4ff}
+#route i.next{background:var(--accent);border-color:#ffd2b4;box-shadow:0 0 12px var(--accent)}
+#route i.sun{background:#ffb347;border-color:#ffe2a8}
+#where{font-size:14px;color:#dfe8ff;margin-top:2px}
+.tr{position:absolute;right:14px;top:10px;display:flex;gap:10px;align-items:center}
+#hearts{display:flex;gap:4px}
+#hearts svg{width:26px;height:26px}
+#pauseBtn{min-height:40px;padding:6px 12px;font-size:14px;background:rgba(8,13,36,.6)}
+#fact{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(680px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 18px;font-weight:700;text-shadow:none;opacity:0;transition:opacity .4s;backdrop-filter:blur(6px)}
+#fact.on{opacity:1}
+#fact b{display:block;font-family:"Baloo 2",sans-serif;font-size:24px;line-height:1.1;color:var(--gold)}
+#fact span{font-size:17px;color:#eef2ff}
+#toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-family:"Baloo 2",sans-serif;font-size:clamp(30px,5vw,48px);color:#fff;opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,-60%)}
+#chip{position:absolute;left:14px;bottom:14px;font-size:13px;font-weight:700;background:rgba(8,13,36,.65);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-shadow:none}
+#chip.live{border-color:var(--green);color:var(--green)}
+#fireBtn{position:absolute;right:18px;bottom:18px;width:96px;height:96px;border-radius:50%;font-family:"Baloo 2",sans-serif;font-size:24px;background:rgba(255,138,61,.35);border:3px solid var(--accent)}
+#labels{position:fixed;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 8px #000;white-space:nowrap;opacity:0;transition:opacity .5s}
+.lbl::after{content:"";display:block;width:2px;height:18px;margin:2px auto 0;background:rgba(255,255,255,.6)}
+
+/* Overlay screens */
+#ov{position:fixed;inset:0;display:flex;align-items:center;padding:clamp(12px,4vw,48px);background:linear-gradient(90deg,rgba(5,8,22,.92) 0%,rgba(5,8,22,.72) 46%,rgba(5,8,22,0) 75%);overflow:auto}
+#ov.mid{justify-content:center;background:rgba(5,8,22,.62)}
+.panel{width:min(560px,100%);display:grid;gap:16px}
+.lead{font-size:18px;color:#e2e9ff;margin:0;max-width:46ch}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{text-align:left;padding:14px 16px;border-radius:18px;display:grid;gap:2px}
+.mode b{font-family:"Baloo 2",sans-serif;font-size:26px;line-height:1.1}
+.mode span{font-size:14px;color:var(--muted);font-weight:700}
+.mode.on{background:rgba(255,138,61,.18);border:2px solid var(--accent)}
+.mode.on b{color:var(--accent)}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 18px}
+label{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;min-height:36px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.go{background:var(--accent);border:0;color:#1c0d00;font-family:"Baloo 2",sans-serif;font-size:28px;font-weight:800;padding:12px 24px;border-radius:18px;justify-self:start;min-width:240px}
+.go:hover{background:#ff9d5c}
+.go:disabled{background:#5a4a40;color:#cbb;cursor:wait}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;width:min(320px,100%)}
+.bar i{display:block;height:100%;width:0;background:var(--cyan);transition:width .2s}
+details{background:rgba(8,13,36,.6);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
+.ctrl{display:grid;gap:10px;padding:4px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.ctrl button{font-size:15px}
+.keys{margin:0}
+.voice{align-items:center}
+select{font:inherit;font-size:16px;color:var(--ink);background:rgba(8,13,36,.8);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 10px;max-width:100%;flex:1 1 220px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:rgba(120,150,255,.12);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.stats b{display:block;font-family:"Baloo 2",sans-serif;font-size:32px;line-height:1.1;color:var(--gold)}
+#err{position:fixed;left:8px;bottom:8px;max-width:90vw;background:#3a0d18;color:#ffd0d8;font:12px/1.4 ui-monospace,monospace;padding:8px;border-radius:8px;z-index:9;white-space:pre-wrap}
+#selftest{position:fixed;right:8px;bottom:8px;background:rgba(0,0,0,.8);font:12px/1.4 ui-monospace,monospace;padding:8px;border-radius:8px;z-index:9;white-space:pre-wrap;max-width:46ch}
+@media(max-width:640px){
+  #ov{align-items:flex-end;background:linear-gradient(0deg,rgba(5,8,22,.95) 55%,rgba(5,8,22,.2) 100%)}
+  .tl .big{font-size:26px}.tc{top:46px;width:92vw}#fact b{font-size:20px}#fact span{font-size:15px}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){#toast,#fact,.lbl{transition:none}}
+.kg-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 30%,#14204a,#050816 70%)}
+.kg-gate__box{max-width:460px;text-align:center}
+.kg-gate__eyebrow{color:var(--cyan);font-weight:800;margin:0}
+.kg-gate__title{font:800 clamp(40px,8vw,64px)/1.05 "Baloo 2",Nunito,sans-serif;margin:8px 0 12px}
+.kg-gate__links{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
+.kg-gate a{color:var(--ink)}
+.kg-gate__nav{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:28px;font-size:14px;opacity:.85}
+.kg-gate__btn{background:var(--accent);color:#1a0d00!important;font-weight:800;padding:12px 22px;border-radius:999px;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+
+<div id="hud" hidden>
+  <div class="tl"><div class="big" id="score">0</div><div class="sm"><span id="cry">0</span> star crystals</div></div>
+  <div class="tc"><div id="route"></div><div id="where">Leaving the Sun</div></div>
+  <div class="tr"><div id="hearts"></div><button id="pauseBtn" aria-label="Pause">Pause</button></div>
+  <div id="toast"></div>
+  <div id="fact"><b id="factT"></b><span id="factB"></span></div>
+  <div id="chip">Keyboard</div>
+  <button id="fireBtn" hidden aria-label="Zap">Zap</button>
+</div>
+
+<div id="ov">
+  <section class="panel" id="menu">
+    <h1>Kinetic Galaxy</h1>
+    <p class="lead">Fly from the Sun past all eight planets to Neptune. Dodge space rocks, zap them, and grab the glowing star crystals.</p>
+    <div class="modes">
+      <button class="mode on" data-mode="cadet"><b>Cadet</b><span>Ages 5 to 8. Slower ship, auto-zap, 5 shields.</span></button>
+      <button class="mode" data-mode="pilot"><b>Pilot</b><span>Ages 9 to 14. Faster, more rocks, 3 shields, double points.</span></button>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="optAuto" checked> Auto-zap</label>
+      <label><input type="checkbox" id="optSpeak" checked> Read space facts aloud</label>
+      <label><input type="checkbox" id="optSound" checked> Sound</label>
+    </div>
+    <div class="row voice"><label for="voiceSel">Voice</label><select id="voiceSel" aria-label="Voice for space facts"><option value="">Best voice on this computer</option></select><button id="voiceTest">Hear it</button></div>
+    <button class="go" id="launch" disabled>Building planets</button>
+    <div class="bar"><i id="prog"></i></div>
+    <details id="ctrlWrap"><summary>Tilt controller (ESP32)</summary><div id="ctrlHome"></div></details>
+    <p class="keys sm">Arrow keys or WASD to steer, Space to zap. Or steer with the mouse and click to zap. On a tablet, drag to steer. P pauses, C recenters the controller.</p>
+  </section>
+
+  <section class="panel" id="pause" hidden>
+    <h2>Paused</h2>
+    <div class="row"><button class="go" id="resume">Keep flying</button><button id="toMenu">Main menu</button></div>
+    <details open><summary>Tilt controller (ESP32)</summary><div id="ctrlPause"></div></details>
+  </section>
+
+  <section class="panel" id="down" hidden>
+    <h2>Shields are out!</h2>
+    <p class="lead" id="downMsg">No problem. Every space pilot gets bumped. Jump back in at the last planet you reached.</p>
+    <div class="row"><button class="go" id="cont">Fly again from here</button><button id="toMenu2">Main menu</button></div>
+  </section>
+
+  <section class="panel" id="done" hidden>
+    <h2>You reached Neptune!</h2>
+    <p class="lead">You flew past all eight planets. The real Voyager 2 spacecraft took 12 years to get from Earth to Neptune.</p>
+    <div class="stats"><div><b id="dScore">0</b>points</div><div><b id="dCry">0</b>crystals</div><div><b id="dRocks">0</b>rocks zapped</div></div>
+    <p class="sm" id="dBest"></p>
+    <div class="row"><button class="go" id="again">Fly again</button><button id="toMenu3">Main menu</button></div>
+  </section>
+</div>
+
+<div id="ctrlBox" class="ctrl">
+  <div class="row">
+    <button id="btBtn">Connect wireless</button>
+    <button id="usbBtn">Connect USB cable</button>
+    <button id="recBtn">Recenter (C)</button>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="flipX"> Flip left and right</label>
+    <label><input type="checkbox" id="flipY"> Flip up and down</label>
+    <label><input type="checkbox" id="swapXY"> Swap axes</label>
+  </div>
+  <p class="sm" id="ctrlMsg" style="margin:0">No controller yet. The game works with keys, mouse or touch.</p>
+  <p class="mono" id="readout" style="margin:0;color:var(--muted)">roll –  pitch –  fire –</p>
+</div>
+
+<div id="kg-gate" class="kg-gate" role="dialog" aria-modal="true" aria-labelledby="kg-gate-h">
+<div class="kg-gate__box">
+<p class="kg-gate__eyebrow">Kinetic Edu member game · Build and connect</p>
+<p id="kg-gate-h" class="kg-gate__title">Kinetic Galaxy</p>
+<p id="kg-gate-msg" aria-live="polite">Checking member access…</p>
+<p class="kg-gate__links"><a id="kg-gate-link" class="kg-gate__btn" href="/games" hidden>Sign in to play</a><a href="/games">All games</a></p>
+<nav class="kg-gate__nav" aria-label="Kinetic Edu site"><a href="/">Kinetic Edu</a><a href="/schools">For Schools</a><a href="/curriculum">Curriculum</a><a href="/assignments">Assignments</a><a href="/games">Games</a><a href="/merch">Merch</a><a href="/projects">Projects</a><a href="/portal">Member Portal</a></nav>
+</div>
+</div>
+<script src="/assets/js/kinetic-galaxy/errors.js"></script>
+<script type="module" src="/assets/js/kinetic-galaxy/gate.js"></script>
+</body>
+</html>

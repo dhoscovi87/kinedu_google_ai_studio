@@ -234,7 +234,7 @@ describe('HTML, Asset, SEO, Accessibility & CSP Hash Integrity', () => {
     assert.ok(privacyHtml.includes('Firebase Authentication'));
 
     // P0 regression guard: never expose internal Google Drive links in public HTML or JS
-    const publicJs = fs.readdirSync(path.join(ROOT, 'assets/js')).map((f) => path.join('assets/js', f));
+    const publicJs = fs.readdirSync(path.join(ROOT, 'assets/js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).map((f) => path.join('assets/js', f));
     for (const rel of [...htmlFiles, ...publicJs]) {
       const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
       assert.ok(!content.includes('drive.google.com'), `Public file ${rel} must not contain internal Google Drive URLs`);
@@ -412,6 +412,46 @@ describe('Endless Canopy, free for everyone', () => {
     const games = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const at = games.indexOf('href="/endless-canopy"');
     assert.ok(at > 0 && at < games.indexOf('id="games-locked"'));
+  });
+});
+
+describe('Kinetic Galaxy, a members-only build and connect game', () => {
+  const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+  it('loads only files from this site: its 3D library and fonts are bundled', () => {
+    const files = ['kinetic-galaxy.html', 'assets/js/kinetic-galaxy/game.js', 'assets/js/kinetic-galaxy/gate.js', 'assets/js/kinetic-galaxy/errors.js'];
+    for (const f of files) assert.ok(!/https?:\/\/(?!kineticedustem\.com)/.test(read(f)), `${f} loads an outside file`);
+    for (const m of read('assets/js/kinetic-galaxy/game.js').matchAll(/from '([^']+)'/g)) {
+      assert.ok(fs.existsSync(path.join(ROOT, 'assets/js/kinetic-galaxy', m[1])), `missing ${m[1]}`);
+    }
+    assert.ok(!/<script>/.test(read('kinetic-galaxy.html')), 'no inline scripts, so the site CSP still applies');
+  });
+
+  it('opens only for a signed-in, active member whose parent has done the consent step', () => {
+    const gate = read('assets/js/kinetic-galaxy/gate.js');
+    for (const check of ['emailVerified', "memberStatus !== 'active'", 'consentVersion', 'consentAt']) assert.ok(gate.includes(check), check);
+    assert.ok(gate.indexOf("import('./game.js')") > gate.indexOf('async function start'));
+    const games = read('games.html');
+    assert.ok(games.indexOf('href="/kinetic-galaxy"') > games.indexOf('id="games-unlocked"'), 'listed inside the members-only area');
+  });
+
+  it('stores only settings and best score on the device and sends nothing', () => {
+    const game = read('assets/js/kinetic-galaxy/game.js');
+    assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|document\.cookie|indexedDB|sessionStorage/.test(game));
+    assert.deepEqual([...new Set([...game.matchAll(/localStorage\.(\w+)\('([^']+)'/g)].map((m) => m[2]))], ['kinetic-galaxy']);
+    assert.match(game, /JSON\.stringify\(\{ opt, best \}\)/);
+  });
+
+  it('lets the page play data: narration and use Web Serial and Web Bluetooth, and stays unlisted', async () => {
+    const res = await fetch(`${baseUrl}/kinetic-galaxy`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-security-policy'), /media-src 'self' data:/);
+    assert.match(res.headers.get('permissions-policy'), /serial=\(self\), bluetooth=\(self\)/);
+    assert.match(res.headers.get('x-robots-tag'), /noindex/);
+    const home = await fetch(`${baseUrl}/`);
+    assert.match(home.headers.get('content-security-policy'), /media-src 'self';/);
+    assert.match(read('_headers'), /\/kinetic-galaxy\n  X-Robots-Tag: noindex, nofollow\n  ! Content-Security-Policy\n  Content-Security-Policy: [^\n]*media-src 'self' data:[^\n]*\n  ! Permissions-Policy\n  Permissions-Policy: [^\n]*serial=\(self\), bluetooth=\(self\)/);
+    assert.ok(!read('sitemap.xml').includes('kinetic-galaxy'));
   });
 });
 
