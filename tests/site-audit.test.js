@@ -367,3 +367,60 @@ describe('Cloudflare Pages Static Build & _headers', () => {
     }
   });
 });
+
+describe('Build day page for invited families (Jan 16)', () => {
+  const page = () => fs.readFileSync(path.join(ROOT, 'build-day.html'), 'utf8');
+
+  it('shows the same agreement text that the signed email carries', async () => {
+    const { renderAgreement } = await import('../scripts/render-build-day.js');
+    assert.ok(page().includes(renderAgreement()), 'run node scripts/render-build-day.js after changing shared/build-day-agreement.js');
+  });
+
+  it('is unlisted: noindex, not in the sitemap, not linked from other pages', () => {
+    const html = page();
+    assert.match(html, /<meta name="robots" content="noindex/);
+    assert.ok(!fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').includes('build-day'));
+    for (const f of fs.readdirSync(ROOT).filter((n) => n.endsWith('.html') && n !== 'build-day.html')) {
+      assert.ok(!fs.readFileSync(path.join(ROOT, f), 'utf8').includes('build-day'), `${f} links to the build day page`);
+    }
+    assert.match(fs.readFileSync(path.join(ROOT, '_headers'), 'utf8'), /\/build-day\n\s+X-Robots-Tag: noindex/);
+  });
+
+  it('says who gets the answers and keeps the address, health details and emergency contacts off the page', () => {
+    const html = page();
+    assert.match(html, /hello@kineticedustem\.com/);
+    assert.match(html, /10:30 AM to 1:30 PM with lunch/);
+    assert.match(html, /address comes by text/);
+    assert.ok(!/insurance|background check|insured|fingerprint/i.test(html), 'the build day page must not mention insurance or background checks');
+    assert.ok(!/name="[^"]*(allerg|medic|health|emergency|address)/i.test(html));
+  });
+
+  it('builds the emailed copy with signature, date, version and the full agreement', async () => {
+    const { buildSignup } = await import('../functions/api/build-day.js');
+    const { AGREEMENT_VERSION, AGREEMENT_ITEMS } = await import('../shared/build-day-agreement.js');
+    const now = { pt: 'Sunday, December 28, 2026, 9:00 AM PST', iso: '2026-12-28T17:00:00.000Z' };
+    const ok = buildSignup({ parent_name: 'Test Parent', email: 'p@example.com', child_name: 'Sam', child_age: '8', session: '2027-01-16', agree: 'yes', signature: 'Test Parent' }, now);
+    assert.equal(ok.errors, undefined);
+    assert.match(ok.text, /Signed electronically by typing the name: Test Parent/);
+    assert.ok(ok.text.includes(now.pt) && ok.text.includes(AGREEMENT_VERSION));
+    for (const it of AGREEMENT_ITEMS) assert.ok(ok.text.includes(it.body));
+    const bad = buildSignup({ parent_name: 'Test Parent', email: 'p@example.com', child_name: 'Sam', child_age: '8', session: '2027-01-23', signature: '' }, now);
+    assert.deepEqual(bad.errors, ['session', 'agreement', 'typed signature']);
+  });
+
+  it('refuses other sites and reports when email delivery is not set up', async () => {
+    const { onRequestPost } = await import('../functions/api/build-day.js');
+    const req = (origin, body) => new Request('https://kineticedustem.com/api/build-day', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    assert.equal((await onRequestPost({ request: req('https://evil.example', {}), env: {} })).status, 403);
+    const good = { parent_name: 'Test Parent', email: 'p@example.com', child_name: 'Sam', child_age: '8', session: '2027-01-16', agree: 'yes', signature: 'Test Parent' };
+    assert.equal((await onRequestPost({ request: req('https://kineticedustem.com', good), env: {} })).status, 503);
+    assert.equal((await onRequestPost({ request: req('https://kineticedustem.com', { ...good, website_url: 'x' }), env: {} })).status, 200);
+  });
+
+  it('sends the quiz result to /api/build-day only for the build day cohort', () => {
+    const js = fs.readFileSync(path.join(ROOT, 'assets/js/assessment.js'), 'utf8');
+    assert.match(js, /qs\.get\('cohort'\) === 'build-day'/);
+    assert.match(js, /\/api\/build-day\?kind=quiz/);
+    assert.match(page(), /href="\/start\?mode=full&amp;cohort=build-day"/);
+  });
+});
