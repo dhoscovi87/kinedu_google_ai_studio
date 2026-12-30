@@ -62,12 +62,9 @@ describe('HTTP Security Headers & Server Hardening', () => {
 
     // Cloudflare: the page's own policy must match the site policy apart from that one permission
     const lines = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').split('\n').filter((l) => l.trim().startsWith('Content-Security-Policy:'));
-    assert.equal(lines.length, 2);
-    assert.equal(lines[1].replace(" 'wasm-unsafe-eval'", ''), lines[0]);
-
-    const wasm = await fetch(`${baseUrl}/assets/games/endless-canopy.wasm`);
-    assert.equal(wasm.status, 200);
-    assert.equal(wasm.headers.get('content-type'), 'application/wasm');
+    const own = lines.filter((l) => l.includes("'wasm-unsafe-eval'"));
+    assert.equal(own.length, 1);
+    assert.equal(own[0].replace(" 'wasm-unsafe-eval'", ''), lines[0]);
   });
 
   it('sends HSTS when served behind HTTPS reverse proxy', async () => {
@@ -341,6 +338,62 @@ describe('Cloudflare Pages Static Build & _headers', () => {
         const hash = crypto.createHash('sha256').update(m[1], 'utf8').digest('base64');
         assert.ok(headersFile.includes(`sha256-${hash}`), `_headers missing CSP hash sha256-${hash} for ${file}`);
       }
+    }
+  });
+});
+
+describe('Members-only game engine', () => {
+  const token = (claims) => `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.c2ln`;
+  const good = token({ user_id: 'family1', email_verified: true });
+  const profile = (memberStatus) => Response.json({ fields: { memberStatus: { stringValue: memberStatus } } });
+
+  async function ask(authorization, answer) {
+    const asked = [];
+    const app = createApp({ memberFetch: async (url, init) => { asked.push([url, init.headers.Authorization]); return answer(); } });
+    const srv = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+    try {
+      const res = await fetch(`http://127.0.0.1:${srv.address().port}/api/endless-canopy`, { headers: authorization ? { authorization } : {} });
+      return { res, asked, body: Buffer.from(await res.arrayBuffer()) };
+    } finally {
+      await new Promise((resolve) => srv.close(resolve));
+    }
+  }
+
+  it('gives the engine to an active member, after Firestore has accepted their token', async () => {
+    const { res, asked, body } = await ask(`Bearer ${good}`, () => profile('active'));
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('cache-control'), /private, no-store/);
+    assert.equal(body.subarray(0, 4).toString('latin1'), '\0asm');
+    assert.ok(asked[0][0].startsWith('https://firestore.googleapis.com/v1/projects/') && asked[0][0].endsWith('/documents/families/family1'));
+    assert.equal(asked[0][1], `Bearer ${good}`);
+  });
+
+  it('refuses everyone else', async () => {
+    const no = [
+      ['no token', undefined, () => profile('active'), 401],
+      ['not a token', 'Bearer hello', () => profile('active'), 401],
+      ['path tricks in the user id', `Bearer ${token({ user_id: '../sessions/x', email_verified: true })}`, () => profile('active'), 401],
+      ['forged or expired token', `Bearer ${good}`, () => Response.json({}, { status: 401 }), 401],
+      ['rules say no', `Bearer ${good}`, () => Response.json({}, { status: 403 }), 401],
+      ['unverified email', `Bearer ${token({ user_id: 'family1', email_verified: false })}`, () => profile('active'), 403],
+      ['no family profile', `Bearer ${good}`, () => Response.json({}, { status: 404 }), 403],
+      ['paused member', `Bearer ${good}`, () => profile('paused'), 403],
+      ['Firestore trouble', `Bearer ${good}`, () => Response.json({}, { status: 500 }), 503],
+      ['no connection', `Bearer ${good}`, () => { throw new Error('offline'); }, 503],
+    ];
+    for (const [name, auth, answer, status] of no) {
+      const { res, body } = await ask(auth, answer);
+      assert.equal(res.status, status, name);
+      assert.ok(!body.includes('\0asm'), name);
+    }
+  });
+
+  it('never publishes the engine with the public files', async () => {
+    const { buildStaticSite } = await import('../scripts/build-static.js');
+    const files = fs.readdirSync(buildStaticSite(path.join(ROOT, 'dist')), { recursive: true }).map(String);
+    assert.deepEqual(files.filter((f) => /\.wasm$|engine\.bin$|^games\//.test(f)), []);
+    for (const route of ['/games/endless-canopy/engine.bin', '/assets/games/endless-canopy.wasm']) {
+      assert.equal((await fetch(`${baseUrl}${route}`)).status, 404, route);
     }
   });
 });

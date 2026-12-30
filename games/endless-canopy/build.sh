@@ -1,9 +1,9 @@
 #!/bin/sh
-# Rebuilds assets/games/endless-canopy.wasm after a change to src/.
+# Rebuilds engine.bin, the WebAssembly engine that members download, after a change to src/.
 # Needs Rust with the wasm32-unknown-unknown target. wasm-opt (binaryen) is optional.
 set -eu
 cd "$(dirname "$0")"
-OUT=../../assets/games/endless-canopy.wasm
+OUT=engine.bin
 ${RUSTC:-rustc} --edition 2021 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=3 -C lto=fat \
   -C codegen-units=1 -C panic=abort -C strip=symbols -C target-feature=+simd128 -o "$OUT" src/lib.rs
 if command -v wasm-opt >/dev/null; then

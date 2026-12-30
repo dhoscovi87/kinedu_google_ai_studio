@@ -1,8 +1,9 @@
 // Endless Canopy: Kinetic Edu's bird-flight game. Loaded only after the player presses Play.
-// The world, wildlife and flight physics run in assets/games/endless-canopy.wasm (Rust source in
-// games/endless-canopy/); this file draws them and handles controls, sound and the journal.
+// The world, wildlife and flight physics run in a WebAssembly engine that only members can download
+// (Rust source in games/endless-canopy/); this file draws them and handles controls, sound and the journal.
 // It stores nothing, sends nothing and loads only files from this site.
 import * as THREE from '../vendor/three-r180/three.module.min.js'
+import { engine } from './endless-canopy-engine.js'
 
 const $ = id => document.getElementById('ec-' + id)
 const stage = $('stage')
@@ -10,9 +11,7 @@ const wide = () => stage.clientWidth || 1, high = () => stage.clientHeight || 1
 const calm = () => document.documentElement.getAttribute('data-calm') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // ---------- the Rust engine ----------
-const answer = await fetch(new URL('../games/endless-canopy.wasm', import.meta.url))
-if (!answer.ok) throw Error('The game engine did not load.')
-const R = (await WebAssembly.instantiate(await answer.arrayBuffer(), {})).instance.exports
+const R = (await WebAssembly.instantiate(engine.bytes, {})).instance.exports
 const view = (id, T = Float32Array) => new T(R.memory.buffer, R.ptr(id), R.len(id)) // read in place
 const copy = (id, T) => view(id, T).slice()
 
