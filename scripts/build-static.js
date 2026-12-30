@@ -21,6 +21,7 @@ export const PUBLIC_ROOT_FILES = [
   'portal.html',
   'games.html',
   'endless-canopy.html',
+  'kinetic-galaxy.html',
   'assignments.html',
   'merch.html',
   'schools.html',

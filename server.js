@@ -28,6 +28,8 @@ const PUBLIC_FILES = new Map([
   ['/games', { file: 'games.html', type: 'text/html; charset=utf-8' }],
   ['/endless-canopy.html', { file: 'endless-canopy.html', type: 'text/html; charset=utf-8' }],
   ['/endless-canopy', { file: 'endless-canopy.html', type: 'text/html; charset=utf-8' }],
+  ['/kinetic-galaxy.html', { file: 'kinetic-galaxy.html', type: 'text/html; charset=utf-8' }],
+  ['/kinetic-galaxy', { file: 'kinetic-galaxy.html', type: 'text/html; charset=utf-8' }],
   ['/assignments.html', { file: 'assignments.html', type: 'text/html; charset=utf-8' }],
   ['/assignments', { file: 'assignments.html', type: 'text/html; charset=utf-8' }],
   ['/merch.html', { file: 'merch.html', type: 'text/html; charset=utf-8' }],
@@ -60,8 +62,11 @@ const INLINE_SCRIPT_HASHES = [
 
 // Pages that run a WebAssembly game. Only these may compile WebAssembly; JavaScript eval stays blocked.
 const WASM_PAGES = new Set(['/endless-canopy', '/endless-canopy.html']);
+// Kinetic Galaxy plays its recorded narration from data: audio clips, and may use Web Serial and Web Bluetooth.
+const GALAXY_PAGES = new Set(['/kinetic-galaxy', '/kinetic-galaxy.html']);
+const PERMISSIONS = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()';
 
-function buildContentSecurityPolicy({ wasm = false } = {}) {
+function buildContentSecurityPolicy({ wasm = false, dataMedia = false } = {}) {
   const frameAncestors = process.env.CSP_FRAME_ANCESTORS || "'self'";
   return [
     "default-src 'self'",
@@ -73,7 +78,7 @@ function buildContentSecurityPolicy({ wasm = false } = {}) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://*.googleusercontent.com https://www.google.com/images/cleardot.gif",
     "font-src 'self'",
-    "media-src 'self'",
+    `media-src 'self'${dataMedia ? ' data:' : ''}`,
     "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://formspree.io",
     "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://docs.google.com",
   ].join('; ');
@@ -83,19 +88,22 @@ export function createApp() {
   const app = express();
   const cspHeader = buildContentSecurityPolicy();
   const wasmCspHeader = buildContentSecurityPolicy({ wasm: true });
+  const galaxyCspHeader = buildContentSecurityPolicy({ dataMedia: true });
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
   // Enforce strict HTTP security headers on every response
   app.use((req, res, next) => {
-    res.setHeader('Content-Security-Policy', WASM_PAGES.has(req.path) ? wasmCspHeader : cspHeader);
+    const galaxy = GALAXY_PAGES.has(req.path);
+    res.setHeader('Content-Security-Policy', WASM_PAGES.has(req.path) ? wasmCspHeader : galaxy ? galaxyCspHeader : cspHeader);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (!process.env.CSP_FRAME_ANCESTORS) {
       res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     }
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()');
+    res.setHeader('Permissions-Policy', galaxy ? `${PERMISSIONS}, serial=(self), bluetooth=(self)` : PERMISSIONS);
+    if (galaxy) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     // Required so Firebase Google signInWithPopup can communicate across windows while keeping COOP protection
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
