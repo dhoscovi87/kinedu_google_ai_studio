@@ -91,7 +91,7 @@
 <h2>Parent &amp; family sign-in</h2>
 <p class="lede">Sign in with <strong>Google</strong> or create a free account with <strong>any email address</strong> (iCloud, Yahoo, Outlook, Gmail, or work email). We store parent email and child nickname only — never child full names.</p>
 <ul class="curr-reqs">
-<li>Book live Saturday Lab time slots with real seat tracking</li>
+<li>See upcoming Saturday Lab dates (reservations open soon)</li>
 <li>Unlock the member-only <strong>kinetic_edu</strong> robotics &amp; AI games area</li>
 <li>Save post-lesson robot component assignment scores</li>
 <li>Submit zero-payment merch pre-order requests</li>
@@ -141,6 +141,39 @@
 <p class="status-muted" id="verify-status" aria-live="polite"></p>
 </div>
 
+<!-- Parent Consent Gate (shown once, before any family record is saved) -->
+<div id="portal-consent" class="verify-card" hidden>
+<p class="eyebrow" style="color:var(--yellow)">Before we save anything</p>
+<h2>Parent or guardian consent</h2>
+<p class="lede">Kinetic Edu accounts are for parents and guardians only. Children never create their own accounts. We save only what is below, and nothing is saved until you agree.</p>
+<form id="consent-form" class="stack" novalidate>
+<div class="field">
+<label class="field__label" for="c_parent_name">Your name (parent or guardian)</label>
+<input type="text" id="c_parent_name" name="parentName" required minlength="2" maxlength="80" autocomplete="name">
+</div>
+<div class="field">
+<label class="field__label" for="c_child_nick">Your child's first name or nickname</label>
+<input type="text" id="c_child_nick" name="childNickname" required minlength="1" maxlength="30" autocomplete="off">
+<p class="small muted">No last names, birthdays or school names.</p>
+</div>
+<div class="field">
+<label class="field__label" for="c_age_track">Age pathway</label>
+<select id="c_age_track" name="ageTrack" required>
+<option value="5-7">Little Builders (5–7)</option>
+<option value="8-12" selected>Robot Engineers (8–12)</option>
+<option value="13-14">Cutebot Pro Track (13–14)</option>
+</select>
+</div>
+<label class="check" for="c_is_parent"><input type="checkbox" id="c_is_parent" required> <span>I am this child's parent or legal guardian, and I am 18 or older.</span></label>
+<label class="check" for="c_agree"><input type="checkbox" id="c_agree" required> <span>I have read the <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy &amp; Photo Policy</a> and agree that Kinetic Edu may store my name and email and my child's first name or nickname to run this account.</span></label>
+<div class="cluster">
+<button type="submit" class="btn btn--primary" id="btn-consent-submit">Agree and continue <span class="arrow" aria-hidden="true">→</span></button>
+<button type="button" class="btn btn--secondary" id="btn-consent-signout">Sign out without saving</button>
+</div>
+<p class="status-muted" id="consent-status" role="status" aria-live="polite"></p>
+</form>
+</div>
+
 <!-- Signed-in Portal -->
 <div id="portal-app" hidden>
 <div class="portal-bar">
@@ -171,7 +204,7 @@
 <!-- TAB: Book Time Slots -->
 <div id="panel-slots" role="tabpanel" aria-labelledby="tab-slots" data-ppanel="slots">
 <div class="stack" style="margin-bottom:20px">
-<p class="small muted" id="slot-feedback" aria-live="polite">Choose a lab session below. Seat counts update live and no payment is collected on this tester MVP.</p>
+<p class="small muted" id="slot-feedback" aria-live="polite">Upcoming lab sessions. Reservations open once our safety checklist is complete.</p>
 </div>
 <div id="slot-list" class="slot-list">
 <div class="card"><p class="status-muted">Loading upcoming lab slots…</p></div>
