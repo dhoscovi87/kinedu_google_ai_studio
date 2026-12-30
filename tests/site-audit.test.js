@@ -424,3 +424,20 @@ describe('Build day page for invited families (Jan 16)', () => {
     assert.match(page(), /href="\/start\?mode=full&amp;cohort=build-day"/);
   });
 });
+
+describe('Service area wording', () => {
+  it('uses the one service-area phrase from main.js and names no single town', async () => {
+    const main = fs.readFileSync(path.join(ROOT, 'assets/js/main.js'), 'utf8');
+    const phrase = main.match(/SERVICE_AREA: '([^']+)'/)[1];
+    assert.equal(phrase, 'Serving families throughout the Central Valley and East Bay');
+    const { PUBLIC_ROOT_FILES } = await import('../scripts/build-static.js');
+    for (const f of PUBLIC_ROOT_FILES.filter((n) => n.endsWith('.html'))) {
+      const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      assert.ok(!/Mountain House|Tracy/.test(html), `${f} still names Tracy or Mountain House`);
+      if (html.includes('aria-label="Service area and display options"') && !f.startsWith('about')) assert.ok(html.includes(phrase), `${f} utility bar lacks the service-area phrase`);
+    }
+    for (const f of ['assets/js/main.js', 'assets/js/portal.js', 'metadata.json']) {
+      assert.ok(!/Mountain House|Tracy/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), `${f} still names Tracy or Mountain House`);
+    }
+  });
+});

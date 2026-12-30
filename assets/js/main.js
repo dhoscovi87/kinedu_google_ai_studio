@@ -8,7 +8,7 @@
     BRAND_NAME: 'Kinetic Edu',
     TAGLINE: 'Mobile STEM & robotics learning lab, built around your child',
     CONTACT_EMAIL: 'hello@kineticedustem.com',
-    SERVICE_AREA: 'Tracy, Mountain House & nearby, CA',
+    SERVICE_AREA: 'Serving families throughout the Central Valley and East Bay', // the one service-area phrase; tests check every page uses it
     PHONE_SMS: '',                            // PLACEHOLDER: e.g. '+12095550123'. Leave empty to link "Text us" to the contact section.
     FORM_MODE: 'google',                      // 'google' | 'formspree' | 'netlify' | 'portal'
     GOOGLE_FORM_URL: '',                      // PLACEHOLDER: public link to the Google Form

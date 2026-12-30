@@ -4,7 +4,7 @@ Hi {{parent_first_name}},
 
 Thanks for joining the Kinetic Edu list. We have your note about {{children_summary}}.
 
-Kinetic Edu is a mobile STEM and robotics learning lab for kids ages 5 to 14 in Tracy and Mountain House. Every child starts from their own starting point, and we plan a growth path together with you.
+Kinetic Edu is a mobile STEM and robotics learning lab for kids ages 5 to 14 across the Central Valley and East Bay. Every child starts from their own starting point, and we plan a growth path together with you.
 
 NEXT LAB DATES
 Pilot Day 1: Saturday, Nov 7, 2026, 9:30 am to 12:30 pm PT at [PLACEHOLDER: venue]. Pilot price: $75 per child. [EDIT: owner-supplied, confirm before sending]
@@ -28,7 +28,7 @@ Kinetic Edu
 
 --
 Kinetic Edu
-Serving Tracy, Mountain House and nearby, CA
+Serving families throughout the Central Valley and East Bay, CA
 Reply to this email, or write to [PLACEHOLDER: domain email]. Phone or text: [PLACEHOLDER: phone or text number]
 
 Kinetic Edu offers supplemental STEM enrichment programs. We are not a school and do not provide a child's primary education.
