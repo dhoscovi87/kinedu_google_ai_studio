@@ -169,6 +169,36 @@ service cloud.firestore {
       allow delete: if isValidId(userId) && isAdmin();
     }
 
+    // ===== /avatars/{userId} (one cartoon avatar per family, kept apart from the profile) =====
+    // The picture is a small image stored as a data URL (no Firebase Storage needed). The browser
+    // shrinks it to 256 x 256 before saving, which also drops photo metadata such as location.
+    function isValidAvatar(d) {
+      return d.keys().hasOnly(['ownerId', 'image', 'cartoonConfirmed', 'createdAt', 'updatedAt']) &&
+        d.keys().hasAll(['ownerId', 'image', 'cartoonConfirmed', 'createdAt', 'updatedAt']) &&
+        d.ownerId is string &&
+        d.image is string && d.image.size() >= 100 && d.image.size() <= 140000 &&
+        d.image.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$') &&
+        d.cartoonConfirmed == true &&
+        d.createdAt is timestamp && d.updatedAt is timestamp;
+    }
+    match /avatars/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (isAdmin() || request.auth.uid == userId);
+      allow list: if isAdmin() && request.query.limit <= 100;
+      allow create: if isValidId(userId) && isVerified() && hasConsent() &&
+        request.auth.uid == userId &&
+        isValidAvatar(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerified() && hasConsent() &&
+        request.auth.uid == userId &&
+        isValidAvatar(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && isVerified() && (isAdmin() || request.auth.uid == userId);
+    }
+
     // ===== /sessions/{sessionId} (public schedule, atomic +/-1 seat delta on booking) =====
     match /sessions/{sessionId} {
       allow get: if isValidId(sessionId);

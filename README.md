@@ -139,6 +139,7 @@ Until a form tool is connected, the page shows a yellow "connect a form tool" no
 
 - **Admin.** Admin rights go to the one verified email set in `isAdmin()` in `firestore.rules` and `ADMIN_EMAILS` in `assets/js/kinetic-firebase.js`; change both together.
 - **Parent consent.** Nothing about a family is saved until a parent ticks both consent boxes in the portal (parent or guardian and 18+, and agreement to what is stored). The rules refuse family profiles without consent, and refuse bookings, assignments and merch requests from accounts without a consented profile. If you change the consent wording in `portal.html`, change `CONSENT_VERSION` in `assets/js/kinetic-firebase.js`.
+- **Child avatar.** In the Family Profile tab a parent can save one cartoon avatar, shown next to their name. The browser shrinks it to 256 x 256 and saves it in Firestore at `avatars/{uid}` as a data URL, so Firebase Storage is not needed. The rules require consent, a small image and the cartoon box ticked. Publish `firestore.rules` before this goes live.
 - **Booking is paused.** Upcoming sessions show "Reservations open soon". To open reservations after the gate checklist below is done, set `BOOKING_OPEN = true` in `assets/js/kinetic-firebase.js` and change `bookingOpen()` in `firestore.rules` to return `true`, then deploy the rules.
 - **Email sign-in.** Turn on Email/Password under Firebase Authentication > Sign-in method, or the email form shows a not-enabled message.
 

@@ -10,6 +10,7 @@
 
 7. **Parent Consent First**: `/families/{uid}` can only be created with `consentVersion` (string) and `consentAt == request.time`, after the parent ticks the consent boxes in the portal. A profile made before the consent step can add consent once. Creating bookings, assignments or merch requests requires a family profile that holds consent (`hasConsent()`).
 8. **Booking Paused**: `bookingOpen()` returns `false`, so no booking can be created and no seat count can rise until the launch gate checklist is done. Cancelling an existing booking still works.
+9. **Avatars Are Cartoons, Kept Private**: `/avatars/{uid}` holds one small image (a `data:image/...;base64` string of at most 140,000 characters) with `cartoonConfirmed == true`. Only the parent and the admin can read it, only a parent with consent (`hasConsent()`) can write it, and the parent can delete it at any time.
 
 ## Dirty Dozen Adversarial Payloads
 1. **Self-Admin Shadow Field**: Create `/families/{uid}` with extra field `isAdmin: true` → DENIED (`hasOnly` check).

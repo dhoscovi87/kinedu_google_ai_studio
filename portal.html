@@ -177,9 +177,12 @@
 <!-- Signed-in Portal -->
 <div id="portal-app" hidden>
 <div class="portal-bar">
+<div class="portal-bar__id">
+<img id="who-avatar" class="portal-avatar" alt="" width="56" height="56" hidden>
 <div class="portal-bar__who">
 <strong id="who-name">Welcome</strong>
 <span class="small muted" id="who-meta">Signed in</span>
+</div>
 </div>
 <div class="cluster">
 <a class="btn btn--secondary" href="/games">Open Games Area</a>
@@ -238,6 +241,28 @@
 <div class="cluster">
 <button type="submit" class="btn btn--teal">Save profile</button>
 <span id="profile-status" class="status-muted" aria-live="polite"></span>
+</div>
+</form>
+</div>
+
+<div class="card" id="avatar-card" style="max-width:640px;margin-top:16px">
+<h3>Your child's avatar</h3>
+<p class="small muted">Add the cartoon character your child designed with AI. It shows on this profile, and only you and Kinetic Edu can see it. Please use a cartoon or drawing, never a photo of your child, and leave names out of the picture.</p>
+<div class="avatar-row">
+<img id="avatar-preview" class="portal-avatar portal-avatar--lg" alt="Your child's avatar" width="128" height="128" hidden>
+<p id="avatar-empty" class="small muted">No avatar yet.</p>
+</div>
+<form id="avatar-form" class="form" style="margin-top:12px">
+<div class="field">
+<label class="field__label" for="avatar-file">Choose the avatar picture</label>
+<input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp" required>
+<p class="small muted">PNG, JPG or WebP. We shrink it to a small square before saving.</p>
+</div>
+<label class="check" for="avatar-cartoon"><input type="checkbox" id="avatar-cartoon" required> <span>This is a cartoon avatar, not a photo of my child.</span></label>
+<div class="cluster">
+<button type="submit" class="btn btn--teal" id="avatar-save">Save avatar</button>
+<button type="button" class="btn btn--secondary" id="avatar-remove" hidden>Remove avatar</button>
+<span id="avatar-status" class="status-muted" aria-live="polite"></span>
 </div>
 </form>
 </div>
